@@ -1,0 +1,6 @@
+{
+  "paths_relative_to": "the html-research-deck skill directory",
+  "clean_template": "assets/pptx/reference.pptx",
+  "clean_template_sha256": "06a45deb00e936f8c99c65da188739846a6074db7b4bf681473f5a902e89844c",
+  "preview": "assets/pptx/reference-preview.png"
+}
