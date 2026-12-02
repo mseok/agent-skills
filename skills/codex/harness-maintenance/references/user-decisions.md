@@ -1,0 +1,6 @@
+# Maintaining skills across harnesses
+
+- Codex and Claude Code share `skills/codex` through `skills/claude -> codex`. Manage Gemini's selection and installer separately. Shared entries, including `harness-maintenance` and `thread-handoff`, use relative `../codex/<skill>` links. Omit the Codex/Claude-only `bio-safe-reading` and `usage-progress` entries from Gemini.
+- Keep a single source for a skill shipped with a tool. Maintain `hwp-agent-edit` in `hwp-local-editor` and install it by link. Remove a retired skill from Git and recover it from history if needed. Use Git for rollback of tracked harness files and the task record for host-local settings. Do not keep sidecar backups.
+- Write adopted decisions directly in English in each skill's `references/user-decisions.md`. Preserve the particular artifact, workflow or evaluation they govern, the chosen action, numbers, conditions and exceptions. A named restriction or an acceptance criterion keeps its original scope even if it applies to just one reference or one test.
+- Read the decisions before editing the skill. Update a revised rule in place and retain the conditions that still apply. Confirm changes to the meaning or scope of an active decision. Keep chat wording, completed run results and unadopted proposals out of the decision file. Put the operating procedure in `SKILL.md`.
