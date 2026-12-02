@@ -1,0 +1,4 @@
+interface:
+  display_name: "HTML Research Deck"
+  short_description: "Plan research talks and build verified HTML or PPTX decks"
+  default_prompt: "Use $html-research-deck to develop a research presentation storyline with me from existing records, then build it as an HTML deck in the research theme after we agree on the flow, starting with a two- or three-slide taste benchmark."
