@@ -1,0 +1,204 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "id": "title-wraps",
+   "date": "2026-11-01",
+   "source": "references/qa.md",
+   "quote": "a wrapped title can overlap the subtitle or panels",
+   "defect": "the title takes two lines and runs over what is below it",
+   "tool": "check_layout",
+   "expect": "h2-wraps",
+   "bad": "fixtures/title-wraps.bad.html",
+   "fixed": "fixtures/title-wraps.fixed.html"
+  },
+  {
+   "id": "tex-entity-raw",
+   "date": "2026-11-01",
+   "source": "references/qa.md",
+   "quote": "Escape an entity only once",
+   "defect": "a formula shows a raw HTML entity because it was escaped twice",
+   "tool": "check_layout",
+   "expect": "tex-unrendered",
+   "bad": "fixtures/tex-entity-raw.bad.html",
+   "fixed": "fixtures/tex-entity-raw.fixed.html"
+  },
+  {
+   "id": "box-text-touches-edges",
+   "date": "2026-11-01",
+   "source": "references/qa.md",
+   "quote": "Leave at least 6 px between box text and either side and at least 3 px above and below.",
+   "defect": "text touches both sides of its box",
+   "tool": "check_layout",
+   "expect": "box-tight",
+   "bad": "fixtures/box-text-touches-edges.bad.html",
+   "fixed": "fixtures/box-text-touches-edges.fixed.html"
+  },
+  {
+   "id": "fx-strip-offcentre",
+   "date": "2026-11-01",
+   "source": "references/qa.md",
+   "quote": "A 20 px gap opposite a 60 px gap exceeds this limit.",
+   "defect": "a formula strip sits off-centre in its panel",
+   "tool": "check_layout",
+   "expect": "fx-offcentre",
+   "bad": "fixtures/fx-strip-offcentre.bad.html",
+   "fixed": "fixtures/fx-strip-offcentre.fixed.html"
+  },
+  {
+   "id": "label-cut-by-panel-edge",
+   "date": "2026-11-01",
+   "source": "references/qa.md",
+   "quote": "Keep every label inside its panel, stage and SVG viewport",
+   "defect": "a label runs past the panel edge",
+   "tool": "check_layout",
+   "expect": "text-outside-panel",
+   "bad": "fixtures/label-cut-by-panel-edge.bad.html",
+   "fixed": "fixtures/label-cut-by-panel-edge.fixed.html"
+  },
+  {
+   "id": "line-through-value-label",
+   "date": "2026-10-31",
+   "source": "references/qa.md",
+   "quote": "Keep reference lines clear of value labels.",
+   "defect": "a dashed reference line runs through a value label",
+   "tool": "check_layout",
+   "expect": "text-crosses-line",
+   "bad": "fixtures/line-through-value-label.bad.html",
+   "fixed": "fixtures/line-through-value-label.fixed.html"
+  },
+  {
+   "id": "range-band-over-labels",
+   "date": "2026-10-31",
+   "source": "references/design-system.md",
+   "quote": "No translucent band over bars or labels",
+   "defect": "a translucent range band lies over bars and labels",
+   "tool": "check_layout",
+   "expect": "text-crosses-shape",
+   "bad": "fixtures/range-band-over-labels.bad.html",
+   "fixed": "fixtures/range-band-over-labels.fixed.html"
+  },
+  {
+   "id": "empty-band-in-panel",
+   "date": "2026-10-31",
+   "source": "references/qa.md",
+   "quote": "an empty band of 100–170 px exceeds the fill limit.",
+   "defect": "a panel keeps an empty band at its bottom",
+   "tool": "check_layout",
+   "expect": "panel-underfilled",
+   "bad": "fixtures/empty-band-in-panel.bad.html",
+   "fixed": "fixtures/empty-band-in-panel.fixed.html"
+  },
+  {
+   "id": "text-high-in-box",
+   "date": "2026-10-31",
+   "source": "references/design-system.md",
+   "quote": "text inside a box sits centred (gap above the first glyph within 10 px of the gap below the last)",
+   "defect": "text sits high inside its box",
+   "tool": "check_layout",
+   "expect": "box-unbalanced",
+   "bad": "fixtures/text-high-in-box.bad.html",
+   "fixed": "fixtures/text-high-in-box.fixed.html"
+  },
+  {
+   "id": "low-contrast-grey-note",
+   "date": "2026-11-01",
+   "source": "references/qa.md",
+   "quote": "3.0:1 gray text falls below the normal-text threshold",
+   "defect": "grey notes below readable contrast",
+   "tool": "check_layout",
+   "expect": "low-contrast",
+   "bad": "fixtures/low-contrast-grey-note.bad.html",
+   "fixed": "fixtures/low-contrast-grey-note.fixed.html"
+  },
+  {
+   "id": "panel-gutter-mismatch",
+   "date": "2026-10-30",
+   "source": "references/design-system.md",
+   "quote": "widths sum to 1700 with 24 px between",
+   "defect": "gutters between panels of one slide differ from the grid",
+   "tool": "check_deck",
+   "expect": "horizontal gap",
+   "bad": "fixtures/panel-gutter-mismatch.bad.html",
+   "fixed": "fixtures/panel-gutter-mismatch.fixed.html"
+  },
+  {
+   "id": "author-slot-header",
+   "date": "2026-11-01",
+   "source": "references/builder-brief-message.md",
+   "quote": "Use a content heading for the presenter’s question panel and keep attribution in the citation line.",
+   "defect": "a presenter-thoughts header in visible copy",
+   "tool": "banned_copy_lint",
+   "expect": "author-token",
+   "bad": "fixtures/author-slot-header.bad.html",
+   "fixed": "fixtures/author-slot-header.fixed.html"
+  },
+  {
+   "id": "colon-title",
+   "date": "2026-10-31",
+   "source": "references/message-style.md",
+   "quote": "Do not use a colon in a title, closing line, or lane header.",
+   "defect": "a title in the \"topic: point\" label form",
+   "tool": "banned_copy_lint",
+   "expect": "colon-label",
+   "bad": "fixtures/colon-title.bad.html",
+   "fixed": "fixtures/colon-title.fixed.html"
+  },
+  {
+   "id": "gloss-parenthesis",
+   "date": "2026-10-31",
+   "source": "references/message-style.md",
+   "quote": "Do not put a term definition or an attribution tag in parentheses.",
+   "defect": "a parenthetical gloss after a term",
+   "tool": "banned_copy_lint",
+   "expect": "gloss-paren",
+   "bad": "fixtures/gloss-parenthesis.bad.html",
+   "fixed": "fixtures/gloss-parenthesis.fixed.html"
+  },
+  {
+   "id": "quote-bar-ai-design",
+   "date": "2026-10-30",
+   "source": "references/design-system.md",
+   "quote": "Coloured quote bars and callout boxes",
+   "defect": "a coloured quote bar or accent beside text",
+   "tool": "manual",
+   "check": "No coloured bar, quote rail or callout accent beside text; compare with the taste sample."
+  },
+  {
+   "id": "arrow-end-unnatural",
+   "date": "2026-10-30",
+   "source": "references/design-system.md",
+   "quote": "one smooth curve (quadratic) when returning, never a cubic that hooks at the end",
+   "defect": "an arrow whose end looks unnatural",
+   "tool": "manual",
+   "check": "Every arrowhead sits on the tangent of one smooth curve; no hook or detached head at the end."
+  },
+  {
+   "id": "dots-not-a-distribution",
+   "date": "2026-11-01",
+   "source": "references/design-system.md",
+   "quote": "nothing outlines the cloud, and dots are drawn only where the density is visible",
+   "defect": "scattered dots that do not read as a distribution",
+   "tool": "manual",
+   "check": "A density drawing reads as one distribution: samples only inside the visible cloud, no ring around it."
+  },
+  {
+   "id": "white-box-behind-title",
+   "date": "2026-11-02",
+   "source": "references/builder-notes-gpt.md",
+   "quote": "Place the cover title directly on the warm stage without a white box behind it.",
+   "defect": "a white box behind the title",
+   "tool": "manual",
+   "check": "No white box behind a title or a figure; run style_gap.py on GPT builds and read its white-area findings."
+  },
+  {
+   "id": "soft-bitmap",
+   "date": "2026-11-02",
+   "source": "references/builder-notes-gpt.md",
+   "quote": "Place a bitmap crop at its native pixel width so its edges stay sharp.",
+   "defect": "a placed bitmap that looks soft",
+   "tool": "manual",
+   "check": "Open every slide with a placed raster at full size; no raster is shown larger than its source pixels (style_gap data-native)."
+  }
+ ]
+}
