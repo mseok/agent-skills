@@ -1,0 +1,112 @@
+/* Research theme for the HTML deck engine (loads after css/deck.css).
+   Fixed per-slide grid, 1920×1080 stage:
+     title block  kicker y=50 · h2 y=92 (51 px) → ends at y≈152; left edge x=130, the same edge as what the panels hold
+     panels       top 176 … bottom 898 (height 722 when one row); every gutter 24 px; inner padding 20 px; transparent
+     closing line white card, x 130–1790, bottom 80 → spans y 922–1000 (one line of 30 px)
+     cite         left 130, bottom 30, 17 px · slide number bottom right (engine)
+   Figures sit directly on the warm stage. White is for a card that holds one thing: one formula, one chart
+   among several (.panel.card), the closing line. No coloured bars, gradients or tracking. */
+
+.slide > .kicker { left: 130px; letter-spacing: .02em; text-transform: none; font-size: 21px; font-weight: 600; }
+.slide > h2 { margin-left: 20px; max-width: 1660px; }
+
+/* panels */
+.panel { position: absolute; background: transparent; }
+.panel.card { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); }
+.panel > svg.sc { left: 20px; top: 20px; }
+.panel > .figwrap { position: absolute; left: 20px; top: 20px; }
+.panel > .cap { position: absolute; left: 20px; right: 20px; bottom: 16px; margin: 0; font-size: 19px; color: var(--muted); line-height: 1.35; }
+.panel > .lines { position: absolute; left: 40px; right: 40px; top: 40px; font-size: 30px; line-height: 1.55; color: var(--ink); }
+.panel > .lines p { margin: 0 0 22px; }
+.panel > .lines b { color: var(--navy); font-weight: 700; }
+
+/* closing line: one white card under the figures */
+.slide > .takeaway, .slide > .takeaway.blue, .slide > .takeaway.teal, .slide > .takeaway.violet, .slide > .takeaway.coral, .slide > .takeaway.navy, .slide > .takeaway.solid {
+  background: #fff; border: 0; border-radius: 16px; box-shadow: 0 1px 2px rgba(31,41,51,.05), 0 6px 24px rgba(31,41,51,.07);
+  padding: 18px 30px; left: 130px; right: 130px; bottom: 80px; text-align: center; font-size: 30px; font-weight: 600; color: var(--navy); line-height: 1.4; }
+.progress { background: #D9DEE3; height: 3px; }
+.cite { left: 130px; font-size: 17px; }
+
+/* title and section slides: no blurred colour wash, no gradient text, no tracking */
+.wash { display: none; }
+.title-slide h1 em { background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--blue); -webkit-text-fill-color: var(--blue); }
+.section-slide .sec-num { letter-spacing: .02em; text-transform: none; color: var(--blue); }
+
+/* scene drawings (inline SVG inside a panel). Classes: n name · s sub · m muted · in in-shape label · lane lane header */
+svg.sprite text { font-family: var(--sans); }
+svg.sc { position: absolute; overflow: visible; }
+svg.sc text { font-family: var(--sans); fill: var(--ink); }
+svg.sc .n { font-size: 26px; font-weight: 700; }
+svg.sc .s { font-size: 21px; fill: var(--ink-soft); }
+svg.sc .m { font-size: 19px; fill: var(--muted); }
+svg.sc .in { font-size: 24px; font-weight: 700; text-anchor: middle; }
+svg.sc .lane { font-size: 21px; font-weight: 650; fill: var(--ink-soft); }
+svg.sc .ar { fill: none; stroke: #8E9AA6; stroke-width: 2.5; }
+svg.sc .arb { fill: none; stroke: #4C72B0; stroke-width: 2.8; }
+svg.sc .x { stroke: #D1495B; stroke-width: 4; stroke-linecap: round; }
+
+/* raster render with leader labels drawn on top */
+.figwrap img { display: block; }
+.figwrap svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.figwrap svg text { font-family: var(--sans); font-size: 20px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.figwrap svg line { stroke: #1F2933; stroke-width: 1.5; }
+.figwrap svg circle { fill: #1F2933; }
+
+/* formulas and math labels: KaTeX in HTML blocks positioned in panel coordinates (scene x + 20, scene y + 20).
+   .fx        = a bare math/Korean label (nowrap, no background), anchored by its left edge unless transformed
+   .fx.box    = a formula card: one or more <p> lines centred in a small white rounded card on the stage; a line wider than the box is an
+                html-overflow error in check_layout.py (overflow hidden keeps clientWidth = box width)
+   .fx.blue   = navy text on the pale blue fill used for the deck's key equation
+   .fx .k     = a Korean caption line inside a strip (24 px, regular, ink-soft) */
+.panel > .fx { position: absolute; margin: 0; white-space: nowrap; line-height: 1.25; font-size: 24px; font-weight: 600; color: var(--ink); }
+.panel > .fx.box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
+  padding: 8px 18px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); font-size: 26px; overflow: hidden; }
+.panel.card > .fx.box { background: #F4F6F8; box-shadow: none; }
+.panel > .fx.box.left { align-items: flex-start; }
+.panel > .fx.blue, .panel.card > .fx.blue { background: #DCE6F5; box-shadow: none; color: var(--navy); }
+.panel > .fx p { margin: 0; }
+.panel > .fx .k { font-size: 24px; font-weight: 500; color: var(--ink-soft); }
+.panel > .fx .katex { font-size: 1.12em; }
+.panel > .fx .katex .mord.text, .panel > .fx .katex .text { font-family: "Pretendard Variable", Pretendard, sans-serif; }
+
+/* title slide: an English sub-line inside the h1 (the paper title under its Korean reading) */
+.title-slide h1 small { display: block; font-size: .6em; font-weight: 600; letter-spacing: 0; color: var(--ink-soft); margin-top: .12em; }
+
+/* Optional navigation, equation numbers, backup tables, result tiles and presenter aids (no cover QR by default):
+   .tracker   the deck's sections in the kicker row, text only; the current one in navy (scene_kit.init(deck, sections=…); T hides it)
+   .fx .eqn   the paper's equation number in the corner of a formula card (fx(..., eq='17'))
+   .bt        a three-rule table for a backup slide: tabular numerals, numbers right-aligned (scene_kit.table())
+   .tile      a result tile of the closing slide: one figure, one number, one phrase (scene_kit.tile())
+   .laser-dot presenter aids in js/aids.js: L laser pointer, Z zoom at the cursor */
+.slide > .tracker { position: absolute; right: 130px; top: 53px; display: flex; gap: 22px; margin: 0; font-size: 17px; font-weight: 500; color: var(--muted); line-height: 1.2; white-space: nowrap; }
+.slide > .tracker .on { color: var(--navy); font-weight: 700; }
+body.no-tracker .slide > .tracker { display: none; }
+
+.panel > .fx .eqn { position: absolute; right: 16px; top: 9px; font-size: 18px; font-weight: 500; color: var(--muted); line-height: 1.2; }
+
+.bt { position: absolute; border-collapse: collapse; font-size: 30px; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; white-space: nowrap; }
+.bt th, .bt td { padding: 0 20px; text-align: right; }
+.bt thead th { font-size: 24px; font-weight: 650; color: var(--ink-soft); height: 68px; vertical-align: middle; }
+.bt thead tr:first-child th { border-top: 2.6px solid var(--ink); }
+.bt thead tr:last-child th, .bt thead th[rowspan] { border-bottom: 1.6px solid var(--ink); }
+.bt thead th.grp { text-align: center; color: var(--ink); font-size: 25px; }
+.bt thead th.grp span { display: block; padding: 0 0 10px; border-bottom: 1.3px solid #9AA5B1; }
+.bt tbody td { height: var(--row, 96px); vertical-align: middle; }
+.bt tbody tr + tr td { border-top: 1px solid #E3E7EB; }
+.bt tbody tr:last-child td { border-bottom: 2.6px solid var(--ink); }
+.bt .l { text-align: left; }
+.bt .gap { padding-left: 54px; }
+.bt td.name { font-weight: 700; color: var(--navy); }
+.bt td.em { font-weight: 750; color: var(--navy); }
+.bt td small { display: block; margin-top: 4px; font-size: 23px; font-weight: 500; color: var(--muted); }
+
+.tile { position: absolute; box-sizing: border-box; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); }
+.tile > h3 { position: absolute; left: 26px; top: 22px; margin: 0; font-size: 24px; font-weight: 700; color: var(--navy); line-height: 1.25; white-space: nowrap; }
+.tile > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.tile > svg text { font-family: var(--sans); fill: var(--ink); }
+
+body.laser, body.laser * { cursor: none !important; }
+.laser-dot { position: fixed; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #D1495B; box-shadow: 0 0 0 5px rgba(209,73,91,.22), 0 0 18px 6px rgba(209,73,91,.35); pointer-events: none; z-index: 60; display: none; }
+body.laser .laser-dot { display: block; }
+.viewport.zoomed { transition: transform .22s ease; }
+body.print .laser-dot { display: none; }

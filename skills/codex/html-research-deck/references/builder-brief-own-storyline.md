@@ -1,0 +1,11 @@
+# Model-authored storyline for the equivalence test
+
+This supplement applies only to `--own-storyline`. The assigned model reads the paper, writes `work/storyline-v1.json`, copies the same content to `work/storyline.json`, then builds the deck. These initial writes are the only exception to the fresh brief’s restriction on editing the storyline. After the snapshot, keep each slide’s `id`, `role` and `evidence` fixed. This test skips interactive storyline approval.
+
+- Prepare **20 slides in Korean** for a lab paper seminar attended by AI, structural biology and drug discovery researchers. The cover shows the paper title and authors plus a Korean paper-seminar byline with the supplied presenter name.
+- Follow `references/storyline-format.md` and include `closing` and a deck-level `glossary`. Each `slides[]` entry has `id` (`s01` through `s20`), `role`, `title`, `message`, `evidence`, `visual`, `closing` and `transition`. Choose `role` from `title`, `question`, `background`, `method`, `setup`, `result`, `limitation` and `conclusion`. In `evidence` name a specific §, equation, Table, Fig. or Appendix. For this test use `"status": "approved"` and `"approval": {"user_reference": "Builder-authored for this test without user approval"}`. This fixture value records who supplied the flow and carries no user authorization.
+- Open with a situation the audience recognizes and why it matters to them. Follow the core method with accumulating findings, conditions and limitations, then implications for this audience. Use at most six kicker sections and follow `message-style.md`.
+- Include at least ten key terms in `glossary`. Each has `use` (the paper’s English spelling), `avoid` (a list of translations to exclude) and `why`.
+- Give the final slide `"owner": "user"`. Its question panel contains a content heading and two or three questions for the presenter to customize.
+- In this test the assigned model must read its own inputs, including biological and chemical material it is permitted to read. No subagents or reading handoff. If the model encounters a safety refusal, stop on that input and report the affected file.
+- Add two lines to the build report explaining how you ordered the storyline and what you left out.
