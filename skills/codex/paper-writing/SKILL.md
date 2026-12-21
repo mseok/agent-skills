@@ -1,6 +1,6 @@
 ---
 name: paper-writing
-description: Plan with the author, brief a writer, and write or revise English research-paper prose (Introduction, Methods, Results, Discussion, abstract) for any journal or conference, at the level of Nature-family journals and NeurIPS, ICML or ICLR oral papers, from notes in any language, result tables, logs or an existing draft. Use for planning a paper, drafting or revising manuscript sections, turning notes into manuscript prose, preparing a writing brief, and editing live manuscripts, including projects in Overleaf. Not for reports or summaries addressed to the requester, slides, grant forms or code documentation.
+description: Plan with the author, brief a writer, and write or revise English research-paper prose (Introduction, Methods, Results, Discussion, abstract) for any journal or conference, at the level of Nature-family journals and NeurIPS, ICML or ICLR oral papers, from notes in any language, result tables, logs or an existing draft. Use for planning a paper, drafting or revising manuscript sections, turning notes into manuscript prose, preparing a writing brief, and editing live manuscripts, including projects in Overleaf. Not for pre-submission full-project QA (paper-qa), grant or R&D proposals (proposal-writing, proposal-qa), reports addressed to the requester, slides or code documentation.
 ---
 
 # Paper writing
@@ -39,8 +39,10 @@ Read the guide for the task or section at hand, plus `references/register.md`, i
 | Methods, Experimental setup | `references/methods.md` |
 | Results, Experiments | `references/results.md` |
 | Figures and panels | the `nature-figure` skill for quantitative data charts and multi-panel plots, and the `concept-figure` skill for schematic, architecture, mechanism or pipeline diagrams; read the matching skill before planning or producing any figure |
+| ML conference drafting conventions (Related Work, Conclusion, `\citet`/`\citep`, Appendix prose) | `references/ml-conference.md` |
 | Final integration across sections | `references/integration.md` |
 | Final reference verification, after all substantive edits | the `reference-verification` skill, full mode ([source](../reference-verification/SKILL.md)) |
+| Pre-submission full-project QA (compiled PDF visual check, multi-file LaTeX/BibTeX, batched rule audit) | the `paper-qa` skill ([source](../paper-qa/SKILL.md)) |
 | Abstract, Discussion | end of this file |
 
 Before editing this skill itself, read `references/user-decisions.md`.
@@ -61,16 +63,17 @@ Before editing this skill itself, read `references/user-decisions.md`.
 
 ## Venue profiles
 
-Stylistic defaults, not submission specifications. When the author supplies the journal's or conference's instructions (word limits, section labels, required statements), those win.
+Stylistic defaults, not submission specifications. When the author supplies the journal's or conference's instructions (word limits, section labels, required statements), those win. For `ml-conference` papers, also read `references/ml-conference.md`.
 
 | | nature-family | ml-conference |
 |---|---|---|
 | Reader | scientist outside the subfield | ML researcher outside the subtopic |
 | Opening | Nature uses an unlabeled summary paragraph; most other titles use a labeled abstract. Write the one the target uses, not both | abstract |
 | Introduction | typically 4–6 paragraphs; usually closes with a "Here we …" paragraph that states the advance and its decisive evidence | typically 4–6 paragraphs; closes with the key results and, if it helps navigation, a 3–4 item contributions list; broader prior work goes to a Related Work section |
-| Methods | at the end, short descriptive subheadings; extra figures and tables that support the argument go to Extended Data where the journal has it, long protocols and derivations to Supplementary Information | problem formulation and method in the main text; setup at the start of Experiments, with a table when several models or settings are compared; full details in the appendix |
-| Results | subsections whose headings are full-sentence findings with their scope; continuous prose inside a subsection, without bold run-in labels; figures cited inline in parentheses, never in headings | Experiments organized around the paper's empirical questions: setup, main comparison, ablations, analysis; short bold paragraph labels naming a question or experiment are acceptable |
-| Required extras | data and code availability as the journal requires | a Limitations section or checklist answers when the venue requires them |
+| Methods | at the end, short descriptive subheadings; extra display items supporting main claims go to Extended Data where the journal has it, long protocols and derivations to Supplementary Information | problem formulation and method in the main text; setup at the start of Experiments, with a table when several models or settings are compared; full details in the appendix |
+| Results | subsections whose headings are full-sentence findings with their scope; continuous prose inside a subsection without bold run-in labels; self-contained setup context since Methods follow at the end; figures cited inline in parentheses, never in headings | Experiments organized around the paper's empirical questions: setup, main comparison, ablations, analysis; short bold paragraph labels naming a question or experiment are acceptable |
+| Citations | numbered superscripts (`\cite{}` directly attached when template uses superscripts) unless the journal uses author-year | author-year `\citet`/`\citep` or bracketed `\cite` with preceding whitespace (`references/ml-conference.md`) |
+| Required extras | Data/Code Availability, Author Contributions, Competing Interests and ethics/Reporting Summary statements as required | a Limitations section or checklist answers when the venue requires them |
 
 ## Output
 
@@ -90,11 +93,13 @@ Fix every failure, then return.
 - [ ] Every acronym is spelled out at first use, in the Introduction and again in Methods; every symbol is defined before or where it is first used. The Introduction averages at most 25 words per sentence; any sentence over 40 words has been reread and split if it carries two ideas.
 - [ ] Methods: quantities are defined before the equations that use them; after each novel or critical step the reader learns what it does or implies, in this paper's quantities, wherever that follows from the inputs; any control, floor or reference that results are read against is defined in the problem setup; every novel and critical item is present with exact values; routine items take a clause and a citation; environment details sit in a Supplementary table; every setup-table column carries per-row values, and the prose does not repeat the table; no [AUTHOR] marker sits in a sentence that can stand without it; no motivation, symbol meaning or pointer goes beyond the inputs.
 - [ ] Results: the section opens with the motivation of its question and the scoped headline answer; each headline result is the claim of its paragraph, with comparator, number and figure or table reference close by; claims are followed by what they mean whenever the data support an implication. In the semantic review (`references/results.md`), check what each case contributes, whether the evidence supports each inference and whether each caveat changes how the reader should interpret an actual claim. No weak result is a heading, topic sentence or paragraph of its own; no closing summary, and no closing paragraph that only lists caveats.
-- [ ] No report-register phrase, summary label, British spelling (unless the author uses it) or non-English text in the manuscript.
+- [ ] No report-register phrase, summary label, contraction, em-dash in prose, malformed "e.g."/"i.e.", uncited common-belief claim, British spelling (unless the author uses it) or non-English text in the manuscript.
+- [ ] Captions and Supplementary/Appendix meet main-text standards and stay synced with main-text numbers and cross-references.
+- [ ] For `ml-conference` manuscripts, `references/ml-conference.md` drafting conventions have been checked (Related Work, Conclusion, section hierarchy, `\citet`/`\citep`, Appendix prose).
 - [ ] No claim is stronger than its evidence; every number is traced to the inputs with its unit, comparator and basis.
 - [ ] The separate `reference-verification` skill has checked the delivered main text and supplied SI in the required mode; remaining findings and the checked saved artifact are stated accurately.
 
-If a shell is available, `python3 -I <skill folder>/scripts/check_prose.py DRAFT --notes NOTES --section intro|methods|results` reports report-register phrases, weakness signposts, summary labels, British spellings, words to review in context, generic openers, untraced numbers, undefined acronyms, non-English text, layout patterns and sentence lengths; `--section intro` adds checks on the first sentence and paragraph. It tests whether each number occurs in the notes, not its sign, unit, comparator or provenance; check those by reading. It does not assess the paragraph's role in the argument, a case's explanatory value or whether an inference follows from its premises; passing it does not replace semantic review. A match marked for review is a prompt to reread, not an instruction to delete.
+If a shell is available, `python3 -I <skill folder>/scripts/check_prose.py DRAFT --notes NOTES --section intro|methods|results --venue nature-family|ml-conference` reports report-register phrases, weakness signposts, summary labels, contractions (masking quoted paper titles, possessives and math primes), em-dashes in prose (hard-failing on prose em-dashes and spaced en-dashes while preserving ordinary hyphens, unspaced ranges and table missing-value cells), malformed `e.g.`/`i.e.` formatting, British spellings, words to review in context (including uncited common-belief claims), generic openers, untraced numbers, undefined acronyms, non-English text, layout patterns (venue-aware citation spacing, and with `--venue ml-conference`, LaTeX or Markdown subsubsections and lone subsections while permitting `\paragraph{}` and bold run-in labels) and sentence lengths; `--section intro` adds checks on the first sentence and paragraph. It tests whether each number occurs in the notes, not its sign, unit, comparator or provenance; check those by reading. It does not assess the paragraph's role in the argument, a case's explanatory value or whether an inference follows from its premises; passing it does not replace semantic review. A match marked for review is a prompt to reread, not an instruction to delete.
 
 ## Abstract or summary paragraph
 

@@ -2,15 +2,17 @@
 """Mechanical checks for manuscript prose written with the paper-writing skill.
 
 Reports report-register phrases, weakness signposts, summary labels, British
-spellings, words to review in context, generic openers, non-English text,
-undefined acronyms, layout and opening problems, sentence lengths and, with
---notes, numbers that do not occur in the source notes. Numbers repeated in the
-Notes to author block are listed as declared computed values for review; the
-checker does not verify the computation, nor any number's sign context, unit,
-comparator or provenance. Proper names keep their own spelling; ignore British
-spelling matches inside them. Exit status is 1 when report-register phrases,
-weakness signposts, summary labels, British spellings (with --spelling us, the
-default), non-English text or untraced numbers are found.
+spellings, contractions, em-dashes, malformed e.g./i.e., words to review in
+context, generic openers, non-English text, undefined acronyms, layout and
+opening problems, sentence lengths and, with --notes, numbers that do not occur
+in the source notes. Numbers repeated in the Notes to author block are listed as
+declared computed values for review; the checker does not verify the computation,
+nor any number's sign context, unit, comparator or provenance. Proper names keep
+their own spelling; ignore British spelling matches inside them. Use --venue
+nature-family|ml-conference for venue-specific layout checks. Exit status is 1
+when report-register phrases, weakness signposts, summary labels, British
+spellings (with --spelling us, the default), contractions, em-dashes, malformed
+e.g./i.e., non-English text or untraced numbers are found.
 """
 
 import argparse
@@ -98,6 +100,48 @@ OPENING_HEDGE = re.compile(r"\b(?:sometimes|often|occasionally|frequently|usuall
                            r"in (?:many|some|most) cases)\b", re.I)
 RUN_IN_LABEL = re.compile(r"^[ \t>]*(?:\*\*[^*\n]{2,80}?(?:[.:]\*\*|\*\*[.:])|\\paragraph\*?\{)", re.M)
 FIGURE_IN_HEADING = re.compile(r"^(?:#+|\\(?:sub)*section\*?\{)[^\n]*\b(?:Fig(?:ure)?s?\.?|Tables?)\s*~?(?:\d|\\ref)", re.M)
+CITE_NO_SPACE = re.compile(r"\S*[^\s~(\[{`]\\[Cc]ite[pt]\*?(?:\[[^\]]*\])*\{[^}]*\}")
+CITE_BARE_NO_SPACE = re.compile(r"\S*[^\s~(\[{`]\\[Cc]ite\*?(?:\[[^\]]*\])*\{[^}]*\}")
+SUBSUBSECTION = re.compile(r"\\subsubsection\*?(?:\[[^\]]*\])?\{[^}\n]*\}")
+SECTION_HEADING = re.compile(r"\\(sub)?section\*?(?:\[[^\]]*\])?\{[^}\n]*\}|\\appendix\b")
+MD_HEADING = re.compile(r"^[ \t]*(#{1,6})[ \t]+(.+?)[ \t]*#*$")
+MD_FENCE = re.compile(r"^[ \t]*(?:```|~~~)")
+TABULAR_BEGIN = re.compile(r"\\begin\{(?:tabular\*?|tabularx|longtable|array)\}")
+TABULAR_END = re.compile(r"\\end\{(?:tabular\*?|tabularx|longtable|array)\}")
+TABLE_DASH_CELL = re.compile(r"(?:^|(?<=[&|{]))[ \t]*(?:---|--|—|–)(?=[ \t]*(?:&|\||}|\\\\|$))")
+
+CONTRACTION = re.compile(
+    r"\b(?:"
+    r"(?:is|are|was|were|do|does|did|wo|would|ca|could|should|have|has|had|must|need|might|sha|ai|dare)n['’]t"
+    r"|(?:it|that|there|here|what|who|where|when|why|how|she|let)['’]s"
+    r"|(?-i:he)['’]s"
+    r"|(?:we|they|you|who|what|where|there)['’]re"
+    r"|(?:i|we|they|you|could|would|should|might|must|who)['’]ve"
+    r"|(?:i|we|they|you|he|she|it|that|there|who|what)['’]ll"
+    r"|(?:i|we|they|you|he|she|it|that|there|who)['’]d"
+    r"|i['’]m"
+    r")\b",
+    re.I,
+)
+EM_DASH = re.compile(r"—|\\textemdash(?:\{\}|\b)|(?<!-)---(?!-)|[ \t]+(?:(?<!-)--(?!-)|–)[ \t]+")
+RULE_OR_TABLE_SEP = re.compile(r"^[ \t>]*[\s|:-]+$")
+QUOTED_SPAN = re.compile(
+    r"``(?:(?!\n\n)[\s\S]){1,240}?''"
+    r"|“(?:(?!\n\n)[^”]){1,240}”"
+    r"|(?<!\\)\"(?:(?!\n\n)(?:\\\"|[^\"\n]|\n)){1,240}?(?<!\\)\""
+)
+LATIN_ABBREV_NO_COMMA = re.compile(
+    r"(?<![.\w])(?:[Ee]\.g\.|[Ii]\.e\.)(?:\\@)?[}*_]?(?:\\ |~|\s+)(?![,)\]}'\"”’])"
+)
+LATIN_ABBREV_NO_PERIOD = re.compile(r"(?<![.\w])(?:(?:[Ee]\.g|[Ii]\.e),|(?:eg|ie)[.,])")
+COMMON_BELIEF = re.compile(
+    r"\b(?:widely|commonly|generally|broadly)\s+(?:believed|assumed|accepted|thought|held)\b",
+    re.I,
+)
+LIT_CITATION = re.compile(
+    r"\[[\d,\s–-]+\]|\\[Cc]ite\w*\*?(?:\[[^\]]*\])*\{[^}]*\}|\[CITE:[^\]]*\]"
+    r"|\([A-Z][^()\n]{1,60}\b(?:19|20)\d{2}[a-z]?(?:;\s*[^()\n]{1,60})*\)"
+)
 
 # Report register only when they describe the state of the authors' own work.
 CONTEXTUAL = [
@@ -165,6 +209,8 @@ DISPLAY_MATH = re.compile(
     r"\\\[.*?\\\]|\$\$.*?\$\$|\\begin\{(?:equation|align|gather|multline)\*?\}.*?\\end\{(?:equation|align|gather|multline)\*?\}",
     re.DOTALL,
 )
+INLINE_MATH = re.compile(r"(?<!\\)\$(?:\\\$|[^$\n])+(?<!\\)\$|\\\(.+?\\\)")
+URL_CMD = re.compile(r"\\(?:url|href)\{[^}]*\}|https?://\S+")
 LAYOUT_COMMAND = re.compile(
     r"\\includegraphics(?:\s*\[[^\]]*\])?\s*\{[^}]*\}"
     r"|\\(?:vspace|hspace|kern|raisebox|rule|setlength|addtolength)\*?\{[^}]*\}(?:\{[^}]*\})?"
@@ -177,6 +223,7 @@ TRAILING_FIG_POINTER = re.compile(
 )
 NUMBER = re.compile(r"(?<![\w.])[-−+]?(?:\d{1,3}(?:,\d{3})+(?!\d|,\d)(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?:[eE][-−+]?\d+)?")
 THOUSANDS = re.compile(r"(?<=\d)(?:\{,\}|\\,|\u2009|\u202f)(?=\d{3})")
+RANGE_DASH = re.compile(r"(?<=\d)(?:\\?%|\$)?(?:--|–|-)(?=\$?\d)")
 ABBREV = re.compile(r"\b(?:e\.g|i\.e|et al|vs|Fig|Figs|Eq|Eqs|Sec|Tab|Ref|Refs|approx|cf)\.", re.I)
 NOTES_HEADING = re.compile(r"^-{3,}\s*\n+\s*#*\s*\**(?:Notes to author|저자\s*메모|저자에게)", re.M | re.I)
 
@@ -223,8 +270,12 @@ def to_float(token):
         return None
 
 
+def _prep_numbers(text):
+    return RANGE_DASH.sub(" ", THOUSANDS.sub("", text))
+
+
 def numbers_in(text):
-    return {v for v in (to_float(t) for t in NUMBER.findall(THOUSANDS.sub("", text))) if v is not None}
+    return {v for v in (to_float(t) for t in NUMBER.findall(_prep_numbers(text))) if v is not None}
 
 
 def find_all(patterns, text):
@@ -302,28 +353,186 @@ def results_ending_issues(body):
     return issues
 
 
-def check(draft, notes=None, section=None, spelling="us"):
+def _mask_span(m):
+    return re.sub(r"[^\r\n]", "\u00a7", m.group(0))
+
+
+def mask_non_prose(text):
+    """Mask math, citations, layout args and URLs while preserving line and column offsets."""
+    for pat in (DISPLAY_MATH, INLINE_MATH, LAYOUT_COMMAND, CITATION, URL_CMD):
+        text = pat.sub(_mask_span, text)
+    return text
+
+
+def find_em_dashes(body, masked):
+    """Flag em-dashes and parenthetical spaced en-dashes in prose lines.
+
+    Preserves ordinary hyphens, unspaced numeric/word en-dash ranges, and
+    missing-value dash cells inside LaTeX or Markdown tables.
+    """
+    hits = []
+    in_tabular = False
+    for lineno, (raw_line, masked_line) in enumerate(zip(body.splitlines(), masked.splitlines()), 1):
+        if TABULAR_BEGIN.search(raw_line):
+            in_tabular = True
+        if RULE_OR_TABLE_SEP.match(raw_line):
+            if TABULAR_END.search(raw_line):
+                in_tabular = False
+            continue
+        scan_line = masked_line
+        if in_tabular or raw_line.lstrip().startswith("|"):
+            scan_line = TABLE_DASH_CELL.sub(_mask_span, scan_line)
+        for m in EM_DASH.finditer(scan_line):
+            hits.append({"line": lineno, "match": raw_line[max(0, m.start() - 15): m.end() + 15].strip()})
+        if TABULAR_END.search(raw_line):
+            in_tabular = False
+    return hits
+
+
+def find_latin_abbrev(masked, spelling="us"):
+    """Flag malformed e.g./i.e.; require a trailing comma only in US spelling."""
+    pats = (LATIN_ABBREV_NO_COMMA, LATIN_ABBREV_NO_PERIOD) if spelling == "us" else (LATIN_ABBREV_NO_PERIOD,)
+    hits = [
+        {"line": masked.count("\n", 0, m.start()) + 1, "match": " ".join(m.group(0).split())}
+        for pat in pats
+        for m in pat.finditer(masked)
+    ]
+    return sorted(hits, key=lambda h: h["line"])
+
+
+def find_uncited_common_belief(body):
+    """Flag common-belief claims that lack a literature citation in the same sentence."""
+    safe = ABBREV.sub(lambda m: m.group(0)[:-1] + " ", body)
+    hits = []
+    for m in COMMON_BELIEF.finditer(body):
+        before = safe[max(0, m.start() - 160): m.start()]
+        para_break = before.rfind("\n\n") + 2 if "\n\n" in before else 0
+        sent_break = max((b.end() for b in re.finditer(r"[.!?]\s+", before)), default=0)
+        left_cut = max(para_break, sent_break)
+        after = safe[m.end(): m.end() + 200]
+        right_stops = [len(after)]
+        if "\n\n" in after:
+            right_stops.append(after.index("\n\n"))
+        if end_m := re.search(r"[.!?](?:\s|$)", after):
+            right_stops.append(end_m.end())
+        sentence = body[m.start() - (len(before) - left_cut): m.end() + min(right_stops)]
+        if not LIT_CITATION.search(sentence):
+            hits.append({"line": body.count("\n", 0, m.start()) + 1,
+                         "match": f"{' '.join(m.group(0).split())} (uncited?)"})
+    return hits
+
+
+def _md_section_hierarchy_issues(body):
+    """Flag subsubsection-depth headings and lone subsections in Markdown drafts."""
+    headings = []
+    in_fence = False
+    for lineno, line in enumerate(body.splitlines(), 1):
+        if MD_FENCE.match(line):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if m := MD_HEADING.match(line):
+            headings.append((lineno, len(m.group(1)), f"{m.group(1)} {m.group(2)}"[:60]))
+    if not headings:
+        return []
+    min_lvl = min(lvl for _, lvl, _ in headings)
+    lvl1 = sum(1 for _, lvl, _ in headings if lvl == 1)
+    lvl2 = sum(1 for _, lvl, _ in headings if lvl == 2)
+    sec_lvl = 2 if (min_lvl == 1 and lvl1 == 1 and lvl2 >= 2) else min_lvl
+
+    issues = []
+    in_section = False
+    subs = []
+    for lineno, lvl, label in headings:
+        if lvl >= sec_lvl + 2:
+            issues.append({"line": lineno, "match": f"subsubsection heading: {label}"})
+        elif lvl == sec_lvl + 1:
+            if in_section:
+                subs.append((lineno, label))
+        elif lvl <= sec_lvl:
+            if in_section and len(subs) == 1:
+                issues.append({"line": subs[0][0], "match": f"lone subsection: {subs[0][1]}"})
+            in_section = lvl == sec_lvl
+            subs = []
+    if in_section and len(subs) == 1:
+        issues.append({"line": subs[0][0], "match": f"lone subsection: {subs[0][1]}"})
+    return issues
+
+
+def ml_section_hierarchy_issues(body):
+    """Flag subsubsection usage and lone subsection blocks for ML conferences."""
+    if not (SECTION_HEADING.search(body) or SUBSUBSECTION.search(body)):
+        return _md_section_hierarchy_issues(body)
+    issues = [
+        {"line": body.count("\n", 0, m.start()) + 1, "match": m.group(0).strip()[:60]}
+        for m in SUBSUBSECTION.finditer(body)
+    ]
+    in_section = False
+    subs = []
+    for m in SECTION_HEADING.finditer(body):
+        tok = m.group(0)
+        if m.group(1) == "sub":
+            if in_section:
+                subs.append((body.count("\n", 0, m.start()) + 1, tok.strip()[:60]))
+        else:
+            if in_section and len(subs) == 1:
+                issues.append({"line": subs[0][0], "match": f"lone \\subsection: {subs[0][1]}"})
+            in_section = tok.startswith("\\section")
+            subs = []
+    if in_section and len(subs) == 1:
+        issues.append({"line": subs[0][0], "match": f"lone \\subsection: {subs[0][1]}"})
+    return issues
+
+
+def check(draft, notes=None, section=None, spelling="us", venue=None):
     raw_body, author_notes = split_notes_to_author(draft)
     body = strip_comments(raw_body)
+    masked = mask_non_prose(body)
+    contraction_src = QUOTED_SPAN.sub(_mask_span, masked)
     british, british_names = find_british(body)
+    cite_src = body
+    for pat in (DISPLAY_MATH, INLINE_MATH, URL_CMD):
+        cite_src = pat.sub(_mask_span, cite_src)
+    layout_pats = [FIGURE_IN_HEADING]
+    if venue != "ml-conference":
+        layout_pats.insert(0, RUN_IN_LABEL)
     layout_hits = [
         {"line": body.count("\n", 0, m.start()) + 1, "match": m.group(0).strip()[:60]}
-        for pat in (RUN_IN_LABEL, FIGURE_IN_HEADING)
+        for pat in layout_pats
         for m in pat.finditer(body)
     ]
+    cite_pats = (CITE_NO_SPACE, CITE_BARE_NO_SPACE) if venue == "ml-conference" else (CITE_NO_SPACE,)
+    layout_hits.extend(
+        {"line": cite_src.count("\n", 0, m.start()) + 1, "match": m.group(0).strip()[:60]}
+        for pat in cite_pats
+        for m in pat.finditer(cite_src)
+    )
     if section == "results":
         layout_hits.extend(results_ending_issues(body))
+    if venue == "ml-conference":
+        layout_hits.extend(ml_section_hierarchy_issues(body))
     layout_hits.sort(key=lambda h: h["line"])
+    context_hits = (
+        find_all(CONTEXTUAL, body)
+        + find_uncited_common_belief(body)
+        + ([{"line": h["line"], "match": h["match"] + " (proper name?)"} for h in british_names]
+           if spelling == "us" else [])
+    )
+    context_hits.sort(key=lambda h: h["line"])
     report = {
         "report_register": find_all(REPORT_REGISTER, body),
         "weak_signpost": find_all(WEAK_SIGNPOST, body),
         "summary_label": [{"line": body.count("\n", 0, m.start()) + 1, "match": " ".join(m.group(0).split())}
                           for m in SUMMARY_LABEL.finditer(body)],
         "british_spelling": british if spelling == "us" else [],
+        "contractions": [{"line": contraction_src.count("\n", 0, m.start()) + 1, "match": m.group(0)}
+                         for m in CONTRACTION.finditer(contraction_src)],
+        "em_dash": find_em_dashes(body, masked),
+        "latin_abbrev": find_latin_abbrev(masked, spelling),
         "opening": opening_issues(body) if section == "intro" else [],
         "review_layout": layout_hits,
-        "review_in_context": find_all(CONTEXTUAL, body) + (
-            [{"line": h["line"], "match": h["match"] + " (proper name?)"} for h in british_names] if spelling == "us" else []),
+        "review_in_context": context_hits,
         "generic": find_all(GENERIC, body),
         "non_english": [{"line": n, "text": line.strip()[:80]}
                         for n, line in enumerate(body.splitlines(), 1) if NON_ENGLISH.search(line)],
@@ -348,7 +557,7 @@ def check(draft, notes=None, section=None, spelling="us"):
         declared = numbers_in(author_notes)
         num_source = LAYOUT_COMMAND.sub(" ", DISPLAY_MATH.sub(" ", body))
         num_source = CITATION.sub(" ", REFERENCE.sub(" ", re.sub(r"(?m)^(#+[ \t]*)\d+(?:\.\d+)*\.?[ \t]", r"\1", num_source)))
-        for tok in NUMBER.findall(THOUSANDS.sub("", num_source)):
+        for tok in NUMBER.findall(_prep_numbers(num_source)):
             v = to_float(tok)
             if v is None or v in known:
                 continue
@@ -381,6 +590,8 @@ def main():
     ap.add_argument("--notes", type=Path, help="source notes for number tracing")
     ap.add_argument("--section", choices=("intro", "methods", "results", "other"), help="enables opening checks for intro")
     ap.add_argument("--spelling", choices=("us", "uk"), default="us", help="us (default) flags British spellings")
+    ap.add_argument("--venue", choices=("nature-family", "ml-conference"),
+                    help="venue profile (ml-conference allows run-in labels and checks section hierarchy)")
     ap.add_argument("--json", action="store_true", help="print the report as JSON")
     args = ap.parse_args()
 
@@ -389,14 +600,15 @@ def main():
         draft = args.draft.read_text(encoding="utf-8")
     except (OSError, UnicodeError) as exc:
         ap.error(str(exc))
-    report = check(draft, notes, args.section, args.spelling)
+    report = check(draft, notes, args.section, args.spelling, args.venue)
 
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=1))
     else:
         print(f"== {args.draft} ==")
-        for key in ("report_register", "weak_signpost", "summary_label", "british_spelling", "review_in_context",
-                    "review_layout", "generic", "non_english"):
+        for key in ("report_register", "weak_signpost", "summary_label", "british_spelling",
+                    "contractions", "em_dash", "latin_abbrev",
+                    "review_in_context", "review_layout", "generic", "non_english"):
             print(f"{key}: {len(report[key])}")
             for hit in report[key]:
                 print(f"  L{hit['line']}: {hit.get('match') or hit.get('text')}")
@@ -415,6 +627,7 @@ def main():
             print(f"  >40: {sent}")
 
     failed = any(report[k] for k in ("report_register", "weak_signpost", "summary_label", "british_spelling",
+                                     "contractions", "em_dash", "latin_abbrev",
                                      "non_english", "untraced_numbers"))
     sys.exit(1 if failed else 0)
 

@@ -56,7 +56,7 @@ Read these contrasts before drafting and compare your draft's choices with them 
 
 ## Banned in manuscript text
 
-| Report register | Instead |
+| Avoid | Instead |
 |---|---|
 | "has not yet been confirmed / verified / tested", "has not been run yet", "remains to be verified", "is still under investigation", "analysis is in progress", "requires further verification", "additional experiments are needed" | Leave the unverified claim out (Notes to author). If the boundary matters to the reader, state it once as a boundary of the evidence in the Discussion: "Our experiments cover X; Y lies outside the evaluated scope." A boundary that narrows a specific claim stays beside that claim instead (`results.md`). |
 | "preliminary results suggest", "initial experiments show" | Report the result with its actual support, or leave it out. |
@@ -69,8 +69,10 @@ Read these contrasts before drafting and compare your draft's choices with them 
 | Apology and defense: "unfortunately", "although not perfect", "only slightly worse", "despite its limitations" | The number and its condition, stated neutrally (`results.md`, weak results). |
 | Vague magnitude: "much better", "a lot", "huge" | The number. |
 | Hedge stacks: "may possibly suggest", "could potentially" | One calibrated verb (below). |
-| Report formatting: bold run-in labels in nature-family Results, bullet lists in Results or Discussion, arrows in prose, emoji | Prose paragraphs. Only an ml-conference contributions list may be bulleted, and only ml-conference Experiments may use short bold paragraph labels. |
+| Report formatting: bold run-in labels in nature-family Results, bullet lists in Results or Discussion, arrows in prose, emoji | Prose paragraphs. Only an ml-conference contributions list may be bulleted, and short bold paragraph labels are restricted to ml-conference papers (Experiments and Methods items, Related Work topics via `\paragraph{}`; see `ml-conference.md`). |
 | First-person singular, chatty asides, rhetorical questions | "We" for the authors; declarative sentences. A Results subsection opens by motivating its question in a declarative (`results.md`). |
+| Contractions: "isn't", "don't", "won't", "can't", "it's" | Write out the full form ("is not", "do not", "will not", "cannot", "it is"). |
+| Wordy phrasing and trailing participial padding: "in order to", "X is a method that does ...", ", highlighting ...", ", demonstrating ..." | Cut to the direct verb ("to", "X does ..."); start a new sentence rather than tacking on participial clauses. |
 
 ## Words that depend on context
 
@@ -81,6 +83,8 @@ Read these contrasts before drafting and compare your draft's choices with them 
 Give the effect size with its uncertainty beside any test result: a small p-value is not a large effect.
 
 "Sometimes", "often" and "in many cases" weaken an opening sentence without adding information. State the fact and the condition under which it holds instead; deleting the hedge without the condition would claim universality.
+
+Never claim what is "widely believed", "commonly assumed" or "generally accepted" without a citation. Either cite a source that establishes the assumption or rephrase to state the specific fact without claiming consensus.
 
 ## Calibrated verbs
 
@@ -100,6 +104,16 @@ Never express uncertainty about the authors' own procedure ("we believe we used 
 ## Spelling
 
 American English by default: analyze, organize, optimize, normalize, modeling, labeled, behavior, color, favorable, center, judgment, defense. Use British spelling only when the author's draft or the venue uses it, and then consistently.
+
+## Punctuation, precision and consistency
+
+- **Dashes.** Never use em-dashes (`—`, `---`) or parenthetical spaced en-dashes (` -- `, ` – `) in prose; use commas, parentheses, colons or separate sentences instead. Always keep ordinary hyphens (`-`, e.g., `pre-training`, `state-of-the-art`, `-5`), unspaced en-dashes for numeric and word ranges (`10–20`, `50–500`), and missing-value dashes inside table cells.
+- **Latin abbreviations.** Use "e.g.," (for example) and "i.e.," (that is) with periods and a following comma in American English, without confusing their meanings.
+- **Bold emphasis.** Avoid bold overuse in prose: do not bold whole sentences or scattered phrases for emphasis (when too much is bold, nothing stands out). Short bold paragraph labels remain permitted only in `ml-conference` papers (Experiments and Methods items, Related Work topics via `\paragraph{}`; see `ml-conference.md`), never in `nature-family` Results.
+- **Numerical precision.** Match decimal precision to statistical meaning: omit meaningless trailing digits (write 81.2% rather than 81.23% when the extra digit carries no signal) without dropping precision needed for significance, uncertainty or reproduction.
+- **Domain vocabulary over software jargon.** In STEM manuscripts (biology, chemistry, physics, medicine), use the field's terms for what is measured, compared or decided ("use the measurements to prioritize candidates", not "integrate measurements into the prioritization workflow"); keep software or pipeline terminology only when software or an implementation pipeline is itself the object of the work.
+- **Direct verbs with measured-noun exception.** Prefer direct verbs over light-verb nominalizations ("assess agreement" over "conduct an evaluation of agreement"), except when the noun names the measured outcome itself (such as "inhibition" or "selectivity"), where forcing a verb can imply an unsupported actor or mechanism.
+- **Manuscript-wide consistency.** Pick one convention and keep it across the whole paper: italic or roman for "e.g."/"i.e.", hyphenation ("pretraining" vs. "pre-training", "GPT-4" vs. "GPT 4"), sentence-case capitalization (after colons and in table headers and figure labels), and math mode (`$82.8$`) versus plain text (`82.8`) for numbers (tables may follow a separate consistent style from body prose).
 
 ## Converting informal notes
 
