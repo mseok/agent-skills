@@ -13,6 +13,52 @@ for setup, requirements, and validation limits.
 - `skills/codex/verification-before-completion/` is adapted from obra/superpowers at upstream commit `8ca22db` under MIT. Its LICENSE is included with the skill.
 - `hwp-agent-edit` is not in this repository. Its only source is `skills/hwp-agent-edit` in the hwp-local-editor checkout, which links it into `~/.codex/skills` and `~/.claude/skills` with `node scripts/install-skill.mjs --link` (and into Antigravity via `~/dot/bin/install_gemini.sh`); a host has the skill only where that checkout is installed.
 
+## Skills
+
+All 22 shared skills live under `skills/codex/` and are shared across Codex, Claude Code and Antigravity (`skills/claude -> codex`, `skills/gemini -> codex`).
+
+### Papers & Proposals (2×2 Writing / QA)
+
+| Skill | Role |
+|---|---|
+| `paper-writing` | Plan, draft, polish and revise English research papers (Nature-family journals & ML conferences; LaTeX/Markdown/Overleaf) with `scripts/check_prose.py` |
+| `paper-qa` | Read-only pre-submission QA for journal and ML conference projects (multi-file `.tex`/`.bib` via `scripts/check_project.py`, batched rule review, PDF/figure visual audit, `reference-verification` handoff) |
+| `proposal-writing` | Plan, draft, polish and revise English/Korean grant and joint R&D proposals, assigned institutional forms and budgets across DOCX, HWP/HWPX (`hwp-agent-edit`) and Google Docs |
+| `proposal-qa` | Read-only pre-submission and revision QA for English/Korean proposals, HWP/HWPX forms and budgets (PI decision fidelity, `scripts/check_proposal.py`, scope/template drift, rendered-page QA) |
+
+### Figures, Slides & Comparisons
+
+| Skill | Role |
+|---|---|
+| `nature-figure` | Quantitative scientific plots, multi-panel figures and publication artwork (matplotlib, PyMOL, SVG, Figma) |
+| `concept-figure` | Fig. 1 schematics, architecture diagrams, pipelines and overviews as editable HTML rendered to vector PDF and 600 dpi PNG |
+| `html-research-deck` | Research presentation storylines and static HTML slide decks (plus PPTX/PDF on request) |
+| `benchmark-comparison` | Set up, re-aggregate and audit benchmark comparisons with deterministic receipt checks before reporting numbers |
+
+### Literature, Review & Research Continuity
+
+| Skill | Role |
+|---|---|
+| `reference-verification` | Verify bibliography metadata against official records and audit citation claim support |
+| `journal-editor-review` | Simulate target-journal editorial screening or peer review against official journal criteria |
+| `research-review` | Investigate papers, compare prior art, audit novelty and evaluate research ideas |
+| `single-paper-review` | Create a detailed Korean Obsidian review note for a single paper with embedded figures |
+| `research-workflow` | Maintain cumulative Obsidian research question reports across sessions and hosts |
+| `experiment-ledger` | Record comparable terminal experiment outcomes and link them to question reports |
+| `obsidian-agent-record` | Create or revise reusable agent-facing records in Obsidian (`Inbox/Agents`) |
+| `obsidian-user-note` | Write or revise user-requested Obsidian concept notes, prose or meeting notes |
+
+### Harness, Handoffs & Operations
+
+| Skill | Role |
+|---|---|
+| `harness-maintenance` | Maintain shared rules, skills, Antigravity plugin, host parity and A/B skill evaluations |
+| `thread-handoff` | Cross-thread/harness handoffs (`codex-task-state`), swarm/subagent preflight and bulk thread operations |
+| `host-context` | Read and maintain host topology, SSH aliases, standing services and tool paths |
+| `llm-quota` | Check live Codex, Claude and Gemini subscription quotas and recorded bridge API estimates without inference |
+| `message-as-user` | Draft or prepare external messages (email, Slack, collaborator notes) in the user's voice |
+| `verification-before-completion` | Require fresh command evidence before claiming work is complete, fixed or passing |
+
 
 ## Install or migrate
 
