@@ -7,10 +7,8 @@ For the shareable macOS KAIST VPN automation, see
 [KAIST VPN Monitor Community](tools/kaist-vpn-monitor/README.md)
 for setup, requirements, and validation limits.
 
-- `skills/codex/`: shared skill source installed for both Codex and Claude, including `nature-figure` and `html-research-deck` (talk storylines and HTML slide decks; PPTX decks in the dissertation style on request, with the Pretendard font bundled under `assets/pptx/fonts` and installed automatically).
-- `skills/codex/usage-progress/`: a Claude Code plugin, not a skill; it has no `SKILL.md`, so only the link in `~/.claude/skills` loads it.
-- `skills/claude`: a link to `skills/codex`, kept so that older paths resolve across the shared Codex/Claude scope.
-- `skills/gemini/` selects the Antigravity skills through relative links to `../codex/<skill>`. Codex/Claude-only entries, including `bio-safe-reading` and `usage-progress`, are omitted.
+- `skills/codex/`: canonical single source for shared skills installed across Codex, Claude and Antigravity (Gemini), including `nature-figure` and `html-research-deck` (talk storylines and HTML slide decks; PPTX decks in the dissertation style on request, with the Pretendard font bundled under `assets/pptx/fonts` and installed automatically).
+- `skills/claude` and `skills/gemini`: relative links to `codex` so Codex, Claude and Antigravity share the exact same skill set from one source.
 - Retired skills are deleted, not archived; recover one from the Git history when it is needed again.
 - `skills/codex/verification-before-completion/` is adapted from obra/superpowers at upstream commit `8ca22db` under MIT. Its LICENSE is included with the skill.
 - `hwp-agent-edit` is not in this repository. Its only source is `skills/hwp-agent-edit` in the hwp-local-editor checkout, which links it into `~/.codex/skills` and `~/.claude/skills` with `node scripts/install-skill.mjs --link` (and into Antigravity via `~/dot/bin/install_gemini.sh`); a host has the skill only where that checkout is installed.
