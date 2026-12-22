@@ -15,9 +15,9 @@ for setup, requirements, and validation limits.
 
 ## Skills
 
-All 22 shared skills live under `skills/codex/` and are shared across Codex, Claude Code and Antigravity (`skills/claude -> codex`, `skills/gemini -> codex`).
+All 23 shared skills live under `skills/codex/` and are shared across Codex, Claude Code and Antigravity (`skills/claude -> codex`, `skills/gemini -> codex`).
 
-### Papers & Proposals (2×2 Writing / QA)
+### Papers, Proposals & Applications
 
 | Skill | Role |
 |---|---|
@@ -25,6 +25,7 @@ All 22 shared skills live under `skills/codex/` and are shared across Codex, Cla
 | `paper-qa` | Read-only pre-submission QA for journal and ML conference projects (multi-file `.tex`/`.bib` via `scripts/check_project.py`, batched rule review, PDF/figure visual audit, `reference-verification` handoff) |
 | `proposal-writing` | Plan, draft, polish and revise English/Korean grant and joint R&D proposals, assigned institutional forms and budgets across DOCX, HWP/HWPX (`hwp-agent-edit`) and Google Docs |
 | `proposal-qa` | Read-only pre-submission and revision QA for English/Korean proposals, HWP/HWPX forms and budgets (PI decision fidelity, `scripts/check_proposal.py`, scope/template drift, rendered-page QA) |
+| `research-application` | Draft and review postdoc, fellowship and industry research applications, check field limits and prepare for interviews |
 
 ### Figures, Slides & Comparisons
 
