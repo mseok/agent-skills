@@ -189,6 +189,21 @@ def poppler(pdf):
     return info
 
 
+def authored_svg_count(src):
+    from html.parser import HTMLParser
+
+    class SVGCounter(HTMLParser):
+        count = 0
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "svg":
+                self.count += 1
+
+    parser = SVGCounter()
+    parser.feed(src.read_text(encoding="utf-8"))
+    return parser.count
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("html")
@@ -210,6 +225,11 @@ def main():
         chrome.wait(lambda m: m.get("method") == "Page.loadEventFired")
         try:
             report = json.loads(evaluate(chrome, "window.figReady.then(r => JSON.stringify(r))"))
+            # Kit geometry covers the outer box only. Count authored SVG before
+            # kit-generated wires and glyphs are added by the browser.
+            report["embedded_art"] = evaluate(chrome, """
+                document.querySelectorAll('.fig img, .fig object, .fig canvas, .fig iframe, .fig embed').length
+            """) + authored_svg_count(src)
         except (RuntimeError, TypeError) as err:
             print(f"kit did not run in {src.name}: {err}", file=sys.stderr)
             return 2
@@ -235,6 +255,8 @@ def main():
         print(f"{src.name}: {report['width_mm']} x {report['height_mm']} mm, text {report['min_text_pt']}-pt minimum "
               f"({report['median_text_pt']} median), {report['words']} words, {report['nodes']} boxes, {report['wires']} wires, "
               f"colour roles: {', '.join(report['colour_roles']) or 'none'}")
+    if report.get("embedded_art"):
+        print("Embedded artwork: layout checks cover containers only. Inspect internal detail separately.")
     fonts = report.get("pdf", {}).get("fonts")
     if fonts is not None:
         print("PDF fonts: " + ", ".join(f["name"] + ("" if f["embedded"] else " (NOT embedded)") + (" (Type 3)" if f["type3"] else "") for f in fonts))

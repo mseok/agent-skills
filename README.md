@@ -32,7 +32,7 @@ All 23 shared skills live under `skills/codex/` and are shared across Codex, Cla
 | Skill | Role |
 |---|---|
 | `nature-figure` | Quantitative scientific plots, multi-panel figures and publication artwork (matplotlib, PyMOL, SVG, Figma) |
-| `concept-figure` | Fig. 1 schematics, architecture diagrams, pipelines and overviews as editable HTML rendered to vector PDF and 600 dpi PNG |
+| `concept-figure` | Scientific illustrations, cell and tissue diagrams, method overviews and architecture figures in editable HTML or SVG, with optional rendered layers and visual quality checks |
 | `html-research-deck` | Research presentation storylines and static HTML slide decks (plus PPTX/PDF on request) |
 | `benchmark-comparison` | Set up, re-aggregate and audit benchmark comparisons with deterministic receipt checks before reporting numbers |
 

@@ -1,11 +1,21 @@
 ---
 name: concept-figure
-description: "Draw the Fig. 1 kind of scientific figure (concept or teaser figure, method overview, pipeline, model architecture, paradigm comparison, agent or system diagram) as an editable HTML source rendered to vector PDF and 600 dpi PNG, following patterns taken from ML conference papers. Use for requests to illustrate a concept, model architecture, pipeline or paper overview, including requests made in Korean. Not for plots of data or results (nature-figure), slides (html-research-deck) or a sketch that only explains something inside the chat (visualize / generative_ui)."
+description: "Draw scientific illustrations, multi-scale explanations and the Fig. 1 kind of scientific figure (concept or teaser figure, method overview, pipeline, model architecture, paradigm comparison, agent or system diagram) using editable HTML or standalone SVG. Includes mixed rendered images and editable vector layers, cellular and tissue illustrations and reference-based visual evaluation. Use for requests to illustrate a concept, model architecture, pipeline or paper overview, including requests made in Korean. Not for plots of data or results (nature-figure), slides (html-research-deck) or a sketch that only explains something inside the chat (visualize / generative_ui)."
 ---
 
 # Concept figures
 
-Produce one figure that carries one idea at a glance at its printed size, with an HTML source that a person or an agent can edit and render again. The source is `figure.html`; `figure.pdf` (vector, live text) and `figure.png` are outputs of `scripts/render.py` and are never edited by hand.
+Produce one figure that carries one idea at a glance at its printed size, with a source that a person or an agent can edit and render again. For kit diagrams the source is `figure.html`; `figure.pdf` (vector, live text) and `figure.png` are outputs of `scripts/render.py` and are never edited by hand.
+
+## Scientific illustration
+
+For a mechanism, [draw the relationship in its physical setting](references/plate-design.md#show-what-changes-in-the-scene). Decide what a reader should be able to point to before drawing. For a structural claim, [check that the relevant feature survives projection](references/rendered-layers.md#check-what-the-view-reveals). When it disappears at print size, change the view or representation and inspect the result before delivery.
+
+For scientific illustrations and mixed figures apply [integrated scientific plates](references/plate-design.md) to the whole composition. When depth, material, a real specimen or a complex surface matters, choose the image source before drawing. Apply [rendered image layers](references/rendered-layers.md) to combine model renders or source images with editable SVG. Use `scripts/render_assets.py` for local files and authorized PDF image occurrences. For custom 2D artwork, read [visual art direction](references/vector-art.md) and judge visual appeal separately from communication. For cell or tissue scenes, read [cellular drawing](references/cellular.md) and use `scripts/cellular_svg.py` where appropriate. Apply `svg-3d-design` construction and export checks when available.
+
+For standalone illustration, follow step 1 then use the drawing guides in place of kit steps 2–4. Save editable named SVG groups, generator, caption and PNG proof. Check final-size typography, viewBox, references, text collisions, grayscale, enlarged regional crops and the whole composition. A second reader repeats inspection before final publication. Use [paired review](references/illustration.md) for reference-based review in place of the legacy score. Report the anchor, reader, limitations and largest losses. Standard kit diagrams keep the workflow below.
+
+For content-only benchmarks, isolate drawing from evaluation. A fresh drawing worker receives panel facts, allowed evidence and general techniques. Exclude the original, its layout, the anchor catalog in illustration.md, review records and previous reference-derived assets. Only the evaluator reads the catalog and matched original. Compare against the entire requested scope. Preserve content prompts, generated sources, criterion grades, remaining gaps and changed inputs per round. Do not copy the reference layout into a general rule.
 
 ## Workflow
 
@@ -21,18 +31,18 @@ Produce one figure that carries one idea at a glance at its printed size, with a
 ## What decides quality
 
 - One idea per figure. The teaser makes the reader want the paper; it does not have to show the whole method.
-- Colour is an encoding, never decoration: module type, modality, trained versus frozen, ours versus prior. At most four roles besides gray, the same thing in the same colour in every panel, and a key or direct labels when the meaning is not obvious. The tints of different hues have almost the same lightness, so a distinction that carries the message (trained versus frozen, ours versus prior) gets a second cue besides hue (an icon badge, an outline style, a label); the grayscale copy shows where one is missing.
+- Colour is an encoding, never decoration: module type, modality, trained versus frozen, ours versus prior. For kit diagrams use at most four roles besides gray, the same thing in the same colour in every panel, and a key or direct labels when the meaning is not obvious. The tints of different hues have almost the same lightness, so a distinction that carries the message (trained versus frozen, ours versus prior) gets a second cue besides hue (an icon badge, an outline style, a label); the grayscale copy shows where one is missing.
 - Show the system's input and output as concrete examples, and carry one example through the figure.
 - Objects differ before they are labelled: with the text covered, a reader still tells the kinds of object, the flow and the contribution apart.
-- Labels, not sentences: under about 60 words, 7 pt by default, never under 6 pt at the printed size. Explanations, definitions and provenance go in the caption; nothing in the figure is a title, note or status line.
+- For a single kit diagram aim for under about 60 words, 7 pt by default, never under 6 pt at the printed size. Explanations, definitions and provenance go in the caption; nothing in the figure is a title, note or status line.
 - One arrow style for information flow; a second style (gradient, optional path) only with a key. Straight or one bend; a skip or feedback connection may go around a box with the `u` route. No diagonals outside trees and graphs.
 - Emphasis comes from structure: same skeleton across compared panels with only the difference coloured, the proposed variant last and named in bold, rejected alternatives faded.
-- No shadows, gradients, decorative icons or coloured accent bars. Text sits inside its box.
-- Prettiness is the first aim. It comes from restraint plus something worth looking at: two or three colour roles, most of the page white, one strong part, and real pictures or computed glyphs carrying the richness. A reference figure, the user's own included, lends principles and never its palette, components or layout; do not clone one.
+- Keep kit diagrams flat. For illustrations, allow local shading, gradients, selective highlights and occlusion where they explain the surface. Keep decorations off charts.
+- Prettiness is the first aim. It comes from restraint plus something worth looking at: two or three colour roles, most of the page white, one strong part, and real pictures or computed glyphs carrying the richness. For original work, take principles from a reference and build for the new content. Treat an explicitly requested reconstruction or same-subject adaptation as a separate task and disclose reused layers.
 
 ## Schematic versus evidence
 
-The glyph tags (`fig-noise`, `fig-dist`, `fig-points`, `fig-bars`, `fig-matrix` values) draw illustrative stand-ins. A panel that reports data is a plot and belongs to `nature-figure`; a molecular or structural image is rendered from actual coordinates (`~/.cache/pymol-oss/env`, never App Store PyMOL; 2D depictions via the project's RDKit `.venv`) and placed with `<img>`; real example images are placed with `<img>` as files in the version folder. Never present a stand-in or a generated bitmap as a result, and say in the caption that a schematic curve or tile is schematic when a reader could take it for data.
+The glyph tags (`fig-noise`, `fig-dist`, `fig-points`, `fig-bars`, `fig-matrix` values) draw illustrative stand-ins. A panel that reports data is a plot and belongs to `nature-figure`; for a new molecular or structural view, render from actual coordinates (`~/.cache/pymol-oss/env`, never App Store PyMOL; 2D depictions via the project's RDKit `.venv`) and place the output with `<img>` or SVG `<image>`. In a same-subject adaptation retain a verified source render with attribution. Keep example images in the version folder. Never present a stand-in or a generated bitmap as a result, and say in the caption that a schematic curve or tile is schematic when a reader could take it for data.
 
 ## Output and limits
 
@@ -41,7 +51,7 @@ The glyph tags (`fig-noise`, `fig-dist`, `fig-points`, `fig-bars`, `fig-matrix` 
 - `data-profile="nature"` puts bold lowercase panel letters top-left; the default puts "(a) name" under each panel, as ML papers do.
 - A project that has its own palette or line weights keeps them in a `theme.css` beside `figure.html` (loaded after the kit's stylesheet) and notes it in the project's `STYLE.md`; the kit files in a version folder are not edited per figure.
 - A figure whose content this agent may not read (by explicit user instruction or the host's restricted-reader rules) can still be consulted for style: extract numbers with a script that prints no text of the figure, and have an allowed reader write a style-only report. Never open such a figure to "just look at the layout", and take from the report what makes it work, not its values.
-- SVG and Figma files are not produced. When asked for one, import `figure.html` through the Figma skill's HTML import or open the PDF in a vector editor, and verify in the destination that text stayed editable; this route has not been exercised from this skill.
+- A custom illustration may use a standalone editable SVG and reproducible generator as its primary source, with a PNG proof. The HTML kit itself does not produce SVG or Figma files. When asked for one, import `figure.html` through the Figma skill's HTML import or open the PDF in a vector editor, and verify in the destination that text stayed editable; this route has not been exercised from this skill.
 - After changing the kit, run `python3 scripts/check_examples.py`: it renders every example and names the ones whose picture changed. Look at each changed one (preview, grayscale copy and tiles, the inspection gate) before `--accept` refreshes `assets/examples/renders/`; a kit change alters examples nobody was working on. `scripts/ink_check.py` on the kit sheet's 600 dpi PNG (needs Pillow) must report symbols within 0.2 pt of their circles' centres. Fix reported visual defects in the kit and add a check when the defect can be measured. Add a decision to `references/user-decisions.md` when the feedback establishes a lasting design preference.
 
 ## User decisions

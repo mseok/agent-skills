@@ -1,5 +1,7 @@
 # Scoring rubric
 
+This legacy score compares kit-only layouts. Reports before embedded artwork detection require a fresh render in a separate folder. For scientific illustrations and mixed panels use [paired review](illustration.md). Never compare the two scales.
+
 A figure gets a number so that each revision can go after the largest loss. 100 points: 40 measured by `scripts/score.py` from the render report, 60 judged by a reader who looks at the figure. The number ranks versions of one figure and shows where points go; the user's verdict decides what is good, and when the two disagree the rubric is what changes (record it in `user-decisions.md`).
 
 ## Scoring a version

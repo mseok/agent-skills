@@ -62,6 +62,12 @@ def main():
     report = json.loads(path.read_text(encoding="utf-8"))
     if "metrics" not in report:
         sys.exit("no metrics in the report: render it again with the current kit")
+    embedded = report.get("embedded_art")
+    if embedded is None:
+        sys.exit("Coverage unknown in this older report. Re-render in a fresh output folder before scoring.")
+    if embedded:
+        sys.exit(f"Layout score withheld: {embedded} embedded objects have unchecked interiors. "
+                 "Use references/illustration.md and scripts/illustration_score.py.")
     rows = measured(report)
     got = sum(r[2] for r in rows)
     print(f"measured {got:.1f} / 40")
