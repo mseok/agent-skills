@@ -4,7 +4,7 @@
 Standard library + optional Poppler (pdfinfo, pdffonts) only — zero PyMuPDF / CairoSVG / lxml dependency.
 Usage:
   python3 check_figure_export.py --svg figure.svg [--pdf figure.pdf] [--png figure.png] [--spec figure-spec.json]
-                                 [--min-pt 6.0] [--require-groups] [--json report.json]
+                                 [--min-pt 6.0] [--require-groups] [--font-family Inter] [--json report.json]
 """
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def parse_font_size_user(val: str | None) -> float | None:
     return num * UNIT_TO_PT[unit]
 
 
-def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool) -> dict:
+def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool, font_family: str = "Arial") -> dict:
     findings: list[dict] = []
     root = ET.parse(svg_path).getroot()
     w_pt, w_unit = parse_length_pt(root.attrib.get("width"))
@@ -135,9 +135,10 @@ def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool) -> di
         samples = ", ".join(f"<{tag}> {txt!r} ({pt:.2f} pt)" for pt, tag, txt in below[:5])
         findings.append({"level": "error", "code": "min-text-pt", "msg": f"{len(below)} text/tspan run(s) below {min_pt:.1f} pt floor (min {worst[0]:.2f} pt): {samples}"})
 
-    non_arial = [f for f in sorted(families) if f and "arial" not in f.lower()]
-    if non_arial:
-        findings.append({"level": "error", "code": "svg-font-family", "msg": f"Non-Arial SVG font-family detected: {non_arial}"})
+    unexpected = [f for f in sorted(families)
+                  if f.split(",")[0].strip("'\" ").casefold() != font_family.casefold()]
+    if unexpected:
+        findings.append({"level": "error", "code": "svg-font-family", "msg": f"Expected {font_family} first in SVG font-family, found {unexpected}"})
 
     if require_groups and not any(g.startswith("panel_") for g in named_groups):
         findings.append({"level": "warn", "code": "svg-named-groups", "msg": "No named panel_* groups found in SVG (Figma handoff expects named panel/label groups)"})
@@ -158,7 +159,15 @@ def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool) -> di
     }
 
 
-def check_pdf(pdf_path: pathlib.Path) -> dict:
+def pdf_family_matches(name: str, family: str) -> bool:
+    """Match a PDF subset or PostScript name, allowing common weight and style suffixes."""
+    face = re.sub(r"^[A-Z]{6}\+", "", name)
+    compact = lambda s: re.sub(r"[\s_-]", "", s).casefold()
+    suffix = r"(?:thin|extralight|light|regular|medium|semibold|bold|extrabold|black|roman)?(?:italic|oblique)?(?:mt)?"
+    return bool(re.fullmatch(re.escape(compact(family)) + suffix, compact(face)))
+
+
+def check_pdf(pdf_path: pathlib.Path, font_family: str | None = None) -> dict:
     findings: list[dict] = []
     info: dict = {}
     if shutil.which("pdfinfo"):
@@ -187,8 +196,10 @@ def check_pdf(pdf_path: pathlib.Path) -> dict:
                 findings.append({"level": "error", "code": "pdf-font-unembedded", "msg": f"PDF font {name} is not embedded"})
             if t3:
                 findings.append({"level": "error", "code": "pdf-type3-font", "msg": f"PDF font {name} is Type 3 (set pdf.fonttype=42)"})
-            if "DejaVu" in name or "Liberation" in name:
-                findings.append({"level": "error", "code": "pdf-font-fallback", "msg": f"Silent fallback font {name} embedded in PDF instead of Arial"})
+            unexpected = (not pdf_family_matches(name, font_family) if font_family
+                          else "DejaVu" in name or "Liberation" in name)
+            if unexpected:
+                findings.append({"level": "error", "code": "pdf-font-fallback", "msg": f"Unexpected PDF face {name}, expected {font_family or 'Arial'}"})
         info["fonts"] = fonts
     info["findings"] = findings
     return info
@@ -231,15 +242,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--spec", type=pathlib.Path)
     ap.add_argument("--min-pt", type=float, default=6.0)
     ap.add_argument("--require-groups", action="store_true")
+    ap.add_argument("--font-family", help="Check the first declared SVG family and every embedded PDF face against this family")
     ap.add_argument("--json", type=pathlib.Path)
     args = ap.parse_args(argv)
 
-    svg_res = check_svg(args.svg, args.min_pt, args.require_groups)
+    svg_res = check_svg(args.svg, args.min_pt, args.require_groups, args.font_family or "Arial")
     all_findings = list(svg_res["findings"])
     report: dict = {"svg": svg_res}
 
     if args.pdf and args.pdf.exists():
-        pdf_res = check_pdf(args.pdf)
+        pdf_res = check_pdf(args.pdf, args.font_family)
         report["pdf"] = pdf_res
         all_findings.extend(pdf_res["findings"])
 

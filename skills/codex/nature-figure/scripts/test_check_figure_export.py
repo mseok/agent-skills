@@ -25,6 +25,19 @@ def _make_png(width: int, height: int) -> bytes:
 
 
 class CheckFigureExportTests(unittest.TestCase):
+    def test_reference_font_and_css_fallback(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            svg = pathlib.Path(tmp) / "reference.svg"
+            svg.write_text('<svg xmlns="http://www.w3.org/2000/svg" width="100pt" height="50pt" '
+                           'viewBox="0 0 100 50" font-family="Inter, Arial, sans-serif">'
+                           '<text x="8" y="17" font-size="8">Label</text></svg>')
+            self.assertFalse(cfe.check_svg(svg, 6, False, "Inter")["findings"])
+            self.assertIn("svg-font-family", {v["code"] for v in cfe.check_svg(svg, 6, False)["findings"]})
+        self.assertTrue(cfe.pdf_family_matches("BAAAAA+Inter-SemiBold", "Inter"))
+        self.assertTrue(cfe.pdf_family_matches("AAAAAA+Arial-BoldMT", "Arial"))
+        self.assertFalse(cfe.pdf_family_matches("InterDisplay-Regular", "Inter"))
+        self.assertFalse(cfe.pdf_family_matches("ArialMT", "Inter"))
+
     def test_valid_svg_png_and_spec_pass(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             d = pathlib.Path(tmp)
