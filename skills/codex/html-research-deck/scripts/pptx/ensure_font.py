@@ -3,7 +3,7 @@
 
 usage: ensure_font.py [--family Pretendard] [--check-only]
 Looks in fontconfig (`fc-list`), then the user/system font folders. When the family is missing it copies assets/pptx/fonts/<family>-*.otf into the user's
-font folder (user-level, no admin rights; the user approved automatic installation on 2026-10-02):
+font folder. Automatic installation is approved for a missing font at user level and needs no admin rights:
   macOS   ~/Library/Fonts
   Linux   ~/.local/share/fonts (then `fc-cache -f`)
   Windows %LOCALAPPDATA%\\Microsoft\\Windows\\Fonts plus the per-user registry entries

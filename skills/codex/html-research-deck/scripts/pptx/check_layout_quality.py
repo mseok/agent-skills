@@ -99,7 +99,7 @@ def main():
             add('placeholder', '; '.join(s['placeholders_left'][:3]))
         if s['text_overlaps']:
             add('text-overlap', json.dumps(s['text_overlaps'][:3], ensure_ascii=False))
-        # Blockquote/callout styles are prohibited (user, 2026-10-01): side bar + box, tinted panel holding a sentence, or callout/quote names.
+        # Reject a side bar with a box, a tinted panel holding a sentence, or a callout/quote name.
         sf = s.get('shape_fills', [])
         for q in sf:
             if re.search(r'callout|blockquote|quote', q['name'], re.I):

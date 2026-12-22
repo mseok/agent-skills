@@ -4,7 +4,7 @@
 usage (RDKit python, e.g. the project's chem-env):
   draw_chem.py --smiles "<SMILES>" --out structure.png [--halo-smarts "<SMARTS>"] [--halo-atoms 0,31] [--size 4200x3200]
 The halo is drawn first (pale gray-blue), then the plain molecule on top, so the highlighted part is readable but never louder than the molecule.
-Do NOT use saturated strokes: a thick cyan scaffold with peach halos was called out as "too prominent" by the user (2026-10-01).
+Use muted strokes. A thick cyan scaffold with peach halos draws attention away from the molecule.
 Output is cropped to its ink with a 3 % margin; prints the PNG size and atom pixel positions as JSON for label/leader placement."""
 import argparse, json
 from rdkit import Chem

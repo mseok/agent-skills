@@ -143,7 +143,7 @@ export function table(s,values,x,y,w,h,widths,{size=34,headerColor=C.muted,heade
 // Dissertation vocabulary helpers (2026-10-01). Same units as above: source points on 1920 x 1080.
 // ---------------------------------------------------------------------------------------------
 const TONES={ref:C.muted,dim:C.muted,b:null,red:C.red,navy:C.accent,gray:C.muted};
-// Plain colour rule (user, 2026-10-01): text is black/gray; emphasis is red (one key phrase) or bold. No blue/sky/green/orange/brown/purple tones: they made r09 and r16 decks read as multicoloured (a lavender takeaway cost a design point).
+// Use black or gray text. Emphasize one key phrase in red or use bold. No blue/sky/green/orange/brown/purple tones: they made r09 and r16 decks read as multicoloured (a lavender takeaway cost a design point).
 const REMOVED_TONES=new Set(['blue','sky','green','orange','brown','purple']);
 // Markup: [[red|key phrase]] -> bold in that tone; [[b|word]] -> bold in the base color; [[dim|sub-label]] -> regular gray; [[ref|[3]]] -> inline reference marker (regular gray at 0.75 × the text size, never below 24 pt). One run per piece; every run carries its own color
 // (a base `color` in text.style would overwrite run colors in Artifact Tool).
@@ -222,7 +222,7 @@ export const textWidth=(t,size,bold=false)=>[...t].reduce((a,c)=>a+(FAMILY==='Pr
 export function estimateLines(markup,size,w,bold=false){const plain=String(markup).replace(/\[\[\w+\|/g,'').replace(/\]\](?!\])/g,'');return plain.split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil(textWidth(l,size,bold)/w)),0);}
 export function findings(slide,items,{x=BAND.x,y=BAND.y,w=BAND.w,maxGap=80,tone='navy'}={}){
   // Plain style: ONE accent for every numeral (title blue), gray bold labels, black bold statements with at most one [[red|key phrase]] each.
-  // Per-item colors (it.tone) are available but the user finds three category colors on a conclusion slide pointless; leave them off.
+  // Leave per-item colors (it.tone) off on conclusion slides.
   const tw=w-110,rows=items.map(it=>({it,lines:estimateLines(it.text,40,tw,true)}));
   const block=r=>46+r.lines*48+(r.it.support?48:0);
   const total=rows.reduce((a,r)=>a+block(r),0),gap=Math.min(maxGap,Math.max(52,(BAND.h-total)/Math.max(1,rows.length-1)));   // item gap always larger than label→statement (46) so labels group with their own statement
@@ -236,7 +236,7 @@ export function findings(slide,items,{x=BAND.x,y=BAND.y,w=BAND.w,maxGap=80,tone=
     yy+=block({it,lines})+gap;
   });
 }
-// callout()/blockquote boxes are intentionally absent: the user never wants quote-style boxes (cream panel + colored side bar, shaded text panels). State a message as plain text with [[red|…]] emphasis or in closing().
+// Omit quote-style boxes, including cream panels with a colored side bar and shaded text panels. State a message as plain text with [[red|…]] emphasis or in closing().
 export function callout(){throw new Error('callout() was removed: no blockquote/callout/side-bar/shaded text panels in this user\'s decks. Use plain text with [[red|…]] emphasis, rich(), or closing().');}
 // Gray italic caption under a figure.
 export function caption(slide,value,x,y,w,{size=28,alignment='center'}={}){return text(slide,value,x,y,w,Math.ceil(size*1.5),size,{name:'caption:'+String(value).slice(0,30),color:C.muted,alignment});}
