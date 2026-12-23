@@ -15,6 +15,8 @@ errors   : text-outside-panel, text-outside-stage,
                                (circles and ellipses are tested on their true outline, the rest on their box),
            text-crosses-line   a <line> runs through a glyph box,
            text-crosses-path   a <path>, <polyline> or <polygon> outline (curve, arrowhead, chart line, blob) runs through a glyph box,
+           ball-and-stick      three or more rows of a horizontal line ending in a dot (lollipop) or joining two dots (dumbbell); the user
+                               ruled this plot out on 2026-12-23,
            text-crosses-image  a label lies on a raster (<image> or <img>) — labels sit beside renders, never on them,
            shape-clipped       a shape or image leaves its <svg> viewport,
            html-overflow       a clipping HTML block whose content scrolls (a formula wider than its .fx.box, a wrapped title column),
@@ -26,9 +28,6 @@ errors   : text-outside-panel, text-outside-stage,
                                panels, closing line, cite on content slides),
            h2-wraps            the slide title takes two lines,
            closing-wraps       the closing line takes two lines,
-           title-too-long      Folio layout only (slides of class fo, references/folio.md): the rail title takes more than four lines. On Folio
-                               slides h2-wraps and closing-wraps do not apply: the title wraps in the rail by design, and a closing line
-                               that does not fit its fixed card is an html-overflow
 warnings : box-unbalanced      text inside a rect sits off-centre vertically by > 10 px,
            fx-offcentre        a near-full-width .fx.box (≥ 60 % of the inner width) whose left and right gaps to the panel differ by > 16 px
                                (Latent SI v5 slides 8–10: 20 vs 60 px while the neighbouring panel's boxes sat at 60/60),
@@ -66,8 +65,8 @@ CHROME = next(
     '',
 )
 ERRORS = ('text-outside-panel', 'text-outside-stage', 'text-clipped', 'text-in-padding', 'text-overlap', 'text-crosses-shape',
-          'text-crosses-line', 'text-crosses-path', 'text-crosses-image', 'shape-clipped', 'html-overflow', 'html-overlap',
-          'h2-wraps', 'closing-wraps', 'tex-unrendered', 'box-tight', 'title-too-long')
+          'text-crosses-line', 'text-crosses-path', 'text-crosses-image', 'ball-and-stick', 'shape-clipped', 'html-overflow', 'html-overlap',
+          'h2-wraps', 'closing-wraps', 'tex-unrendered', 'box-tight')
 
 MEASURE = r'''
 <script id="qa-layout-script">
@@ -171,7 +170,7 @@ MEASURE = r'''
       const svgLeaves = Array.from(p.querySelectorAll('text, rect, circle, ellipse, line, path, polygon, polyline, image, use')).filter(el => el instanceof SVGElement && !el.closest('defs') && !el.closest('marker') && !el.closest('.fx, .katex, .cap, .lines') && vis(el));
       let htmlLeaves = Array.from(p.querySelectorAll('p, li, h3, h4, img, .cap, .fx')).filter(el => !(el instanceof SVGElement) && vis(el));
       htmlLeaves = htmlLeaves.filter(el => !htmlLeaves.some(o => o !== el && o.contains(el)));  // a .fx keeps its <p> lines
-      const texts = [], shapes = [], segs = [];
+      const texts = [], shapes = [], segs = [], sticks = [];
       let u = null;
       const add = b => { u = u ? { x: Math.min(u.x, b.x), y: Math.min(u.y, b.y), x2: Math.max(u.x2, b.x + b.w), y2: Math.max(u.y2, b.y + b.h) } : { x: b.x, y: b.y, x2: b.x + b.w, y2: b.y + b.h }; };
       svgLeaves.forEach(el => {
@@ -183,8 +182,8 @@ MEASURE = r'''
         if (tag === 'text') { texts.push({ b, fs: R(parseFloat(getComputedStyle(el).fontSize) || 0), fw: parseInt(getComputedStyle(el).fontWeight) || 400, t: snip(el), fill: getComputedStyle(el).fill, chars: (el.textContent || '').replace(/\s+/g, '').length, clipped, kind: 'svg' }); return; }
         if (clipped) S.findings.push({ kind: 'shape-clipped', panel: pi + 1, shape: tag, box: b, svgBox });
         if (SOLID.has(tag)) shapes.push({ b, tag, lum: shapeLum(el) });
-        if (tag === 'line') { const e = endpoints(el); if (e) segs.push({ p: e[0], q: e[1], kind: 'line' }); }
-        else if (tag === 'path' || tag === 'polyline' || tag === 'polygon') { const pts = sampled(el); if (pts) for (let k = 1; k < pts.length; k++) segs.push({ p: pts[k - 1], q: pts[k], kind: tag }); }
+        if (tag === 'line') { const e = endpoints(el); if (e) { segs.push({ p: e[0], q: e[1], kind: 'line' }); if (getComputedStyle(el).markerEnd === 'none') sticks.push(e); } }
+        else if (tag === 'path' || tag === 'polyline' || tag === 'polygon') { const pts = sampled(el); if (pts) { for (let k = 1; k < pts.length; k++) segs.push({ p: pts[k - 1], q: pts[k], kind: tag }); if (tag === 'path' && getComputedStyle(el).markerEnd === 'none' && pts.every(q => Math.abs(q.y - pts[0].y) <= 1)) sticks.push([pts[0], pts[pts.length - 1]]); } }
       });
       // figure extent: every non-text SVG element plus images (for the "is there a drawing, how much of the panel does it use" score)
       let fu = null;
@@ -251,6 +250,17 @@ MEASURE = r'''
         const o = inter(A.b, B.b);
         if (o.w >= 8 && o.h >= 8 && !contains(A.b, B.b, 1) && !contains(B.b, A.b, 1)) S.findings.push({ kind: 'shape-overlap', panel: pi + 1, a: A.tag, b: B.tag, boxA: A.b, boxB: B.b, overlap: { w: R(o.w), h: R(o.h) } });
       }
+      // horizontal ball-and-stick plots: rows of a level line with a dot at one end (common zero) or at both ends; dots holding a label are nodes
+      const balls = shapes.filter(sh => sh.tag === 'circle' && sh.b.w >= 9 && sh.b.w <= 36).map(sh => ({ x: sh.b.x + sh.b.w / 2, y: sh.b.y + sh.b.h / 2, r: sh.b.w / 2 }))
+        .filter(c => !texts.some(t => Math.hypot(t.b.x + t.b.w / 2 - c.x, t.b.y + t.b.h / 2 - c.y) < c.r));
+      const ballAt = q => balls.some(c => Math.abs(c.y - q.y) <= 2 && Math.abs(c.x - q.x) <= c.r + 2);
+      const lolly = {}, dumb = new Set();
+      sticks.filter(([p, q]) => Math.abs(p.y - q.y) <= 1 && Math.abs(p.x - q.x) >= 30).forEach(([p, q]) => {
+        const a = ballAt(p), b = ballAt(q); if (a && b) dumb.add(Math.round(p.y / 4));
+        else if (a || b) { const k = Math.round((a ? q : p).x / 4); (lolly[k] = lolly[k] || new Set()).add(Math.round(p.y / 4)); }
+      });
+      const rows = Math.max(dumb.size, ...Object.values(lolly).map(v => v.size), 0);
+      if (rows >= 3) S.findings.push({ kind: 'ball-and-stick', panel: pi + 1, rows });
       // text inside a leaf box should sit centred: compare the gap above the first glyph with the gap below the last one.
       // Containers (a rect holding other shapes: cards with bars, column bands, grouped boxes) are judged by eye instead.
       shapes.filter(sh => sh.tag === 'rect' && sh.b.h >= 50 && sh.b.w >= 60 && !shapes.some(o => o !== sh && contains(sh.b, o.b, 1))).forEach(sh => {
@@ -275,7 +285,7 @@ MEASURE = r'''
     Array.from(s.querySelectorAll('.katex-error')).filter(vis).forEach(el => S.findings.push({ kind: 'tex-unrendered', text: snip(el), box: box(el), why: el.getAttribute('title') || 'katex-error' }));
     Array.from(s.querySelectorAll('*')).filter(el => vis(el) && el.children.length === 0 && !el.closest('.katex, .katex-error, script, style, aside') && RAW.test(el.textContent || ''))
       .forEach(el => S.findings.push({ kind: 'tex-unrendered', text: snip(el), box: box(el), why: 'raw TeX or an HTML entity in visible text' }));
-    const cite = s.querySelector(':scope > .cite');  // the cite line sits on the warm stage, not on a white panel
+    const cite = s.querySelector(':scope > .cite');  // the cite line sits on the stage, not on a white panel
     if (cite && vis(cite)) { const cs = getComputedStyle(cite); const cr = CONTRAST(cs.color, STAGE_LUM); if (cr !== null && cr < 4.5) S.findings.push({ kind: 'low-contrast', panel: 0, text: snip(cite), box: box(cite), fs: R(parseFloat(cs.fontSize) || 0), fw: parseInt(cs.fontWeight) || 400, color: cs.color, ratio: R(cr * 100) / 100, need: 4.5, on: 'stage' }); }
     const blocks = Array.from(s.querySelectorAll(':scope > h1, :scope > h2, :scope > .kicker, :scope > .subtitle, :scope > .who, :scope > .aff, :scope > .venue, :scope > .takeaway, :scope > .cite, :scope > .panel, :scope > .lines, :scope > p, :scope > .cap'))
       .filter(vis).map(el => ({ b: box(el), name: ((el.className && String(el.className).trim().split(/\s+/)[0]) || el.tagName.toLowerCase()), t: snip(el) })).filter(x => x.b.w > 0 && x.b.h > 0);
@@ -284,11 +294,8 @@ MEASURE = r'''
       if (o.w > 1.5 && o.h > 1.5) S.findings.push({ kind: 'html-overlap', a: blocks[a].name, b: blocks[b].name, textA: blocks[a].t, textB: blocks[b].t, overlap: { w: R(o.w), h: R(o.h) }, boxA: blocks[a].b, boxB: blocks[b].b });
     }
     const h2 = s.querySelector(':scope > h2');
-    // the Folio layout (references/folio.md): the title wraps in the rail by design (four lines at most) and the closing line sits in a fixed card
-    const folio = s.classList.contains('fo') || s.classList.contains('fo-dark') || s.classList.contains('fo-cover');
     if (h2 && vis(h2)) { const b = box(h2), cs = getComputedStyle(h2); const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
-      if (folio) { if (s.classList.contains('fo') && !s.classList.contains('fo-spread') && b.h > lh * 4 + 6) S.findings.push({ kind: 'title-too-long', box: b, text: snip(h2), lines: Math.round(b.h / lh) }); }
-      else if (b.h > lh * 1.6) S.findings.push({ kind: 'h2-wraps', box: b, text: snip(h2) }); }
+      if (b.h > lh * 1.6) S.findings.push({ kind: 'h2-wraps', box: b, text: snip(h2) }); }
     Array.from(s.querySelectorAll('.takeaway, .lines, .cap, h2, .kicker, h1, .fx.box')).forEach(el => {
       if (!vis(el)) return;
       // 4 px slack: multi-line blocks report a scrollHeight one line-height rounding above clientHeight
@@ -301,7 +308,7 @@ MEASURE = r'''
       const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
       const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
       S.takeaway = b;
-      if (!folio && b.h > padV + lh * 1.6) S.findings.push({ kind: 'closing-wraps', box: b, text: snip(tk) });
+      if (b.h > padV + lh * 1.6) S.findings.push({ kind: 'closing-wraps', box: b, text: snip(tk) });
     }
     report.slides.push(S);
     flush();
@@ -339,6 +346,8 @@ def describe(f):
     if k in ('text-crosses-line', 'text-crosses-path'):
         p, q = f['line']
         return f"{k}: \"{f['text']}\" {fmt_box(f['box'])} crossed by {f.get('shape', 'line')} segment ({p['x']:g},{p['y']:g})–({q['x']:g},{q['y']:g})"
+    if k == 'ball-and-stick':
+        return f"{k}: {f['rows']} rows of a horizontal line ending in dots; use bars, raw points in a strip, slope lines or small multiples"
     if k == 'shape-clipped':
         return f"{k}: {f['shape']} {fmt_box(f['box'])} leaves its svg {fmt_box(f['svgBox'])}"
     if k == 'shape-overlap':
@@ -364,8 +373,6 @@ def describe(f):
         return f"{k}: \"{f['text'][:40]}\" {f['fs']:g}px/{f['fw']} {f['color']} {f['ratio']:g}:1 < {f['need']:g}:1{' on the stage' if f.get('on') == 'stage' else ''}"
     if k == 'closing-wraps':
         return f"{k}: closing line is {f['box']['h']:g} px tall: \"{f['text']}\""
-    if k == 'title-too-long':
-        return f"{k}: the rail title takes {f.get('lines', '?')} lines ({f['box']['h']:g} px), four at most: \"{f['text']}\""
     return json.dumps(f, ensure_ascii=False)
 
 

@@ -23,6 +23,16 @@ def check(snapshot):
         raise ValueError('The actual user approval reference and date are required (brief-driven runs: approval.basis = "brief").')
     if approval.get('flow_sha256') != flow_digest(snapshot):
         raise ValueError('The storyline changed after approval. Resolve the substantive change with the user.')
+    brief, slides = snapshot['brief'], snapshot['slides']
+    if brief.get('layout') == 'picture':
+        filled = lambda value: isinstance(value, str) and bool(value.strip())
+        if not filled(brief.get('picture')):
+            raise ValueError('A carrying-picture talk needs brief.picture: the picture in one sentence, as the user approved it.')
+        for slide in slides:
+            if slide.get('plain') is not True and not (filled(slide.get('stop')) and filled(slide.get('change'))):
+                raise ValueError(f"Slide {slide.get('id')}: name its stop and the one change from the slide before, or mark it plain.")
+        if 2 * sum(slide.get('plain') is True for slide in slides) > len(slides):
+            raise ValueError('More plain slides than stops: the picture does not carry this talk. Use the research theme or another picture.')
     for slide in snapshot['slides']:
         for field in ('id', 'role', 'title', 'message', 'visual'):
             if not isinstance(slide.get(field), str) or not slide[field].strip():

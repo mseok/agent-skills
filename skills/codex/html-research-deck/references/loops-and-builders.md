@@ -1,6 +1,6 @@
 # Scored revision loops and builder comparisons
 
-Use this procedure for `goal_loop.py`, `goal_chain.py`, `iterate_deck.py`, `iterate_message.py`, builders or judges on another CLI, and builder-equivalence tests. Script paths are relative to the skill directory. The design and message rubrics, measured checks, and visual reference ranges are calibrated on the **research theme**. Do not use them to report scores or run a goal loop on Folio until that layout has been evaluated.
+Use this procedure for `goal_loop.py`, `goal_chain.py`, `iterate_deck.py`, `iterate_message.py`, builders or judges on another CLI, and builder-equivalence tests. Script paths are relative to the skill directory. The design and message rubrics, measured checks, and visual reference ranges are calibrated on the **research theme**. They were calibrated on the earlier warm ground; the ground became white on 2026-12-23, so confirm the judges' level on an accepted deck re-rendered in white before reporting a pass. Do not use them on a deck with one carrying picture.
 
 ## Run the design and message loops
 

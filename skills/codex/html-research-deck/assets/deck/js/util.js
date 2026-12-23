@@ -33,7 +33,7 @@
 
   // palette: keep in sync with the CSS custom properties in css/deck.css
   const C = {
-    bg: '#FAF8F3', card: '#FFFFFF', ink: '#1F2933', inkSoft: '#52606D', muted: '#8A96A3', faint: '#E3E7EB', grid: '#ECEFF2',
+    bg: '#FFFFFF', card: '#FFFFFF', ink: '#1F2933', inkSoft: '#52606D', muted: '#8A96A3', faint: '#E3E7EB', grid: '#ECEFF2',
     navy: '#1D3A5F', teal: '#2A9D8F', tealDark: '#1F7A6F', blue: '#4C72B0', orange: '#F0A23A', coral: '#E76F51',
     violet: '#6B5E9B', copper: '#C8692E', yellow: '#E9C46A', gold: '#D9A21B', steel: '#8E9AA6'
   };

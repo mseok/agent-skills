@@ -7,7 +7,7 @@ Measured inside the panel band of each content slide:
   mass       share that is drawn at all (neither white nor stage)
   anchor     largest connected drawn region: the shape the eye lands on (a density field, wide bars, a solid box)
   emptyrect  largest rectangle with nothing in it: space left over in one lump, as opposed to spread evenly
-  whitebox   largest connected pure-white region: the research theme keeps figures on the warm stage and white for a card that holds one thing
+  whitebox   largest connected pure-white region, only for decks built before 2026-12-23 on the warm stage; 0 on the white ground
 Limits come from the accepted Opus decks rendered under the stage-first theme (Latent SI first build and v11, CausalGame v12; 2026-11-02): a figure slide never fell below mass 9.8,
 anchor 0.9 or above emptyrect 11.7 there, a result slide never below mass 3.8 or above emptyrect 20; their medians on figure slides were mass 13-23, anchor 3.8-12.6, emptyrect 6.8-8.3, and a GPT
 build before this script had 11.8, 3.2, 11.0. A kit-built deck can also overshoot, with big filled boxes in place of drawings (medians 33-38 on CausalGame), hence the upper limit on mass.
@@ -87,6 +87,7 @@ def features(path, step=3):
     y0, y1, x0, x1 = 176, 898, 110, 1810
     gw, gh = (x1 - x0) // step, (y1 - y0) // step
     g = [[0] * gw for _ in range(gh)]
+    warm = 0
     w = [[0] * gw for _ in range(gh)]
     for j in range(gh):
         row = rows[y0 + j * step]
@@ -94,6 +95,7 @@ def features(path, step=3):
             x = (x0 + i * step) * bpp
             r, gr, b = row[x], row[x + 1], row[x + 2]
             w[j][i] = int(min(r, gr, b) >= 254)
+            warm += abs(r - 250) <= 1 and abs(gr - 248) <= 1 and abs(b - 243) <= 1
             if min(r, gr, b) >= 250 or (abs(r - 250) <= 3 and abs(gr - 248) <= 3 and abs(b - 243) <= 4):
                 continue
             g[j][i] = 1
@@ -118,7 +120,7 @@ def features(path, step=3):
                 best = max(best, a)
         return best
 
-    anchor, whitebox = largest(g), largest(w)
+    anchor, whitebox = largest(g), largest(w) if warm > n * .02 else 0  # on the white ground (2026-12-23) a white box cannot be told from the ground
     c = 4
     cw, ch = gw // c, gh // c
     heights, empty = [0] * cw, 0

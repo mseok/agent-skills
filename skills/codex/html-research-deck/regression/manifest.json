@@ -156,6 +156,17 @@
    "fixed": "fixtures/gloss-parenthesis.fixed.html"
   },
   {
+   "id": "ball-and-stick-plot",
+   "date": "2026-12-23",
+   "source": "references/user-decisions.md",
+   "quote": "Never use a horizontal ball-and-stick plot",
+   "defect": "values drawn as dots at the end of horizontal lines (lollipop or dumbbell)",
+   "tool": "check_layout",
+   "expect": "ball-and-stick",
+   "bad": "fixtures/ball-and-stick-plot.bad.html",
+   "fixed": "fixtures/ball-and-stick-plot.fixed.html"
+  },
+  {
    "id": "quote-bar-ai-design",
    "date": "2026-10-30",
    "source": "references/design-system.md",
@@ -186,7 +197,7 @@
    "id": "white-box-behind-title",
    "date": "2026-11-02",
    "source": "references/builder-notes-gpt.md",
-   "quote": "Place the cover title directly on the warm stage without a white box behind it.",
+   "quote": "Place the cover title directly on the white stage without a box behind it.",
    "defect": "a white box behind the title",
    "tool": "manual",
    "check": "No white box behind a title or a figure; run style_gap.py on GPT builds and read its white-area findings."

@@ -9,7 +9,7 @@ Use the accepted three-slide sample as the visual reference (SKILL.md). Numbers 
 | kicker | left 130, top 50, 21 px, weight 600, no tracking | section · subtopic |
 | h2 | left 130, top 92, 51 px navy | topic/method noun phrase; findings go to the closing line |
 | panels | top 176, bottom 898, x 110–1810 | transparent; gutters 24 px; padding 20 px inside, so what they hold starts at x 130, under the title |
-| closing line | white card, x 130–1790, y 922–1000 | 30 px navy, weight 600, centred, one line (≤ ~70 characters) |
+| closing line | outlined white card, x 130–1790, y 922–1000 | 30 px navy, weight 600, centred, one line (≤ ~70 characters) |
 | cite | left 130, bottom 30, 17 px muted | `[1] Author Year · [2] …` |
 | slide number | bottom right (engine) | |
 
@@ -19,7 +19,7 @@ Inside a panel the drawing is centred: pick the `viewBox` so the content has equ
 
 ## Stage first
 
-Figures sit directly on the warm stage. White is a card that holds one thing: one formula (`.fx.box`), one chart among several (`.panel.card`), one statement, the closing line. No white rectangle takes more than about a fifth of the panel band: measured over content slides, the reference deck's largest white box is 6 % and its white area 14 %, against 29 % and 52 % with white figure panels, and that difference is what makes it look clean. Anything that used a white halo or disc to interrupt a line now uses the stage colour (`STAGE` in `scene_kit.py`). Several small charts of one kind may each take a card, as the reference does on its steering slide; a mechanism or a single hero never does.
+Figures sit directly on the white stage. A card (white, thin outline, faint shadow) holds one thing: one formula (`.fx.box`), one chart among several (`.panel.card`), one statement, the closing line. No card takes more than about a fifth of the panel band: measured over content slides, the reference deck's largest card is 6 % and all its cards 14 %, against 29 % and 52 % with framed figure panels, and that difference is what makes it look clean. Anything that used a white halo or disc to interrupt a line now uses the stage colour (`STAGE` in `scene_kit.py`). Several small charts of one kind may each take a card, as the reference does on its steering slide; a mechanism or a single hero never does.
 
 ## Typography
 
@@ -41,6 +41,8 @@ Context-dependent academic terms stay in English in Latin script, labels on the 
 At most two hue families besides gray on a slide. Nucleotides are dark capsules (`GDP` `#52606D`, `GTP` `#1F2933`), ubiquitin beads `#52606D` with white `Ub`.
 
 ## Scene grammar (sprite ids in `assets/deck/sprite-research.svg`)
+
+The sprites below are signs for schemes and miniatures. When a cell, tissue, organ, animal or protein is what the slide is about, draw it by `../../concept-figure/references/biology.md` and give it most of the panel. Keep the deck's colour roles for the labels, arrows and charts around it. Give the actor the role the deck assigns to it, in a calm pigment of that hue.
 
 | meaning | drawing | id |
 |---|---|---|
@@ -74,7 +76,7 @@ Use the v18a copy of the accepted Latent SI deck as the reference for these feat
 
 ## Anti-patterns
 
-Coloured quote bars and callout boxes; blurred colour washes and gradient text; uppercase letter-spaced labels; progress bars in colour; auto-generated flow charts of boxes and gray arrows; animated canvases; dense bullet text; one closing sentence floating without a card; mismatched gutters or a half-empty panel; a big white box around a figure or a title; figure text under 19 px; a mechanism that stops at "degradation" without showing the biological effect; the same label crossing a shape's rim.
+Coloured quote bars and callout boxes; blurred colour washes and gradient text; uppercase letter-spaced labels; progress bars in colour; auto-generated flow charts of boxes and gray arrows; animated canvases; dense bullet text; one closing sentence floating without a card; mismatched gutters or a half-empty panel; a big box around a figure or a title; figure text under 19 px; a mechanism that stops at "degradation" without showing the biological effect; the same label crossing a shape's rim.
 
 ## Per-slide procedure
 

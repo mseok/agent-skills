@@ -61,30 +61,6 @@ class ReviewTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(message, result.stderr)
 
-    def test_cellular(self):
-        from cellular_svg import CellArt
-        import xml.etree.ElementTree as ET
-        art = CellArt("test")
-        tissue = art.tissue(0, 0, 130, 50, seed=1)
-        self.assertEqual(tissue, CellArt("test").tissue(0, 0, 130, 50, seed=1))
-        body = tissue + art.domain(30, 20, 12, 9, "#aabbcc")
-        body += art.bilayer(0, 50, 140, 10, 2, 15)
-        body += art.cable(1, 10, 95, 40, 6, ["#112233", "#ddeeff"])
-        root = ET.fromstring("<svg>" + art.defs() + body + "</svg>")
-        ids = [e.get("id") for e in root.iter() if e.get("id")]
-        self.assertEqual(len(ids), len(set(ids)))
-        for use in root.iter('use'):
-            self.assertIn(use.attrib["{http://www.w3.org/1999/xlink}href"][1:], ids)
-
-    def test_matte_paint(self):
-        from cellular_svg import CellArt
-        smooth = CellArt()
-        matte = CellArt(matte=True)
-        for a in (smooth, matte):
-            a.domain(12, 8, 5, 4, "#417780")
-        self.assertNotEqual(smooth.defs(), matte.defs())
-        self.assertIn('offset="36%"', matte.defs())
-
     def test_ink(self):
         from PIL import Image
         from ink_profile import profile

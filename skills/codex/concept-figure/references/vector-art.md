@@ -1,5 +1,7 @@
 # Drawing for visual appeal
 
+For animals, organs, tissue, cells, organelles and proteins use [biology illustration](biology.md). This guide covers other subjects and the review of any artwork.
+
 For original scientific artwork, aim for a figure worth looking at even before reading its labels. Evaluate beauty separately from explanation. A clean export, a strong message and a familiar palette cannot establish a compelling illustration.
 
 ## Art direction before layout

@@ -11,9 +11,9 @@ scripts/kit_gallery.py is the worked example: thirteen slides with toy content, 
 keep its sizes and positions, and change the content. Scene coordinates are local to the panel's <svg> (panel x, y + 20); fx() and tex() take the
 same coordinates and add the padding themselves.
 
-    cover()            title slide: the title sits on the warm stage, never in a white box; optional figure panel on the right
+    cover()            title slide: the title sits on the stage, never in a white box; optional figure panel on the right
     slide(), panel(), notes(), lane()      a content slide; layout presets FULL, L2/R2, LW/RN, P3A/P3B/P3C pass check_deck.py's grid. Stage first: a panel is transparent and the
-                       figure sits on the warm stage; panel(..., cls='panel card') is a white card for one thing among several, such as one small chart of six
+                       figure sits on the stage; panel(..., cls='panel card') is a white card for one thing among several, such as one small chart of six
     hero_bridge()      the big picture of a transport between two distributions: density field, sample paths, a filled profile at each end
     field(), strands(), vprof(), hprof()   its parts, for a smaller or partial version; Field is the density of x_t between the ends
     dens()             a 2-D distribution: density raster plus real samples (density.cloud); no outline around it
@@ -54,7 +54,7 @@ NAVY, INK, SOFT, MUTED = '#1D3A5F', '#1F2933', '#52606D', '#66727F'
 BLUE, BLUED, PALE = '#4C72B0', '#2F4C7D', '#DCE6F5'
 AMBER, AMBERD, STEEL, STEELD = '#D9A552', '#B7793A', '#7FA7C9', '#4F7CA3'
 RED, CORAL, GRAY, GRAYL, GHOST = '#D1495B', '#E76F51', '#8E9AA6', '#CDD3D9', '#AEB7C0'
-STAGE = '#FAF8F3'  # figures sit on the stage, so anything that cuts a line under it (a blocked arrow's ×) is stage-coloured, never white
+STAGE = '#FFFFFF'  # figures sit on the stage, so anything that cuts a line under it (a blocked arrow's ×) is stage-coloured; a deck built before 2026-12-23 keeps its warm #FAF8F3
 BAR_OTHER = '#C5CDD5'
 
 FULL = (110, 176, 1700, 722)
@@ -364,7 +364,7 @@ def picture(x, y, s):
 
 def card(x, y, w, h, rx=14):
     """A white card on the stage for one statement or one drawing; the same shadow as the formula cards. Never around a whole figure."""
-    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{rx:g}" fill="#fff" style="filter:drop-shadow(0 1px 1px rgba(31,41,51,.05)) drop-shadow(0 3px 8px rgba(31,41,51,.07))"/>'
+    return f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" rx="{rx:g}" fill="#fff" stroke="#DCE3E8" stroke-width="1" style="filter:drop-shadow(0 1px 1px rgba(31,41,51,.05)) drop-shadow(0 3px 8px rgba(31,41,51,.07))"/>'
 
 
 def lock(cx, cy, s=1.0, color=SOFT):
@@ -754,7 +754,7 @@ def slide(section, kicker, h2, panels, closing, cite, note, backup=False):
 
 
 def cover(title, english='', subtitle='', who='', aff='', venue='', hero='', hero_html='', note='', section='표지'):
-    """The title slide. The title sits on the warm stage, never in a white box, with no kicker, closing line or h2.
+    """The title slide. The title sits on the stage, never in a white box, with no kicker, closing line or h2.
     title is HTML: <em> marks the blue words, <br> breaks the line. hero is the optional SVG of one figure on the right-hand panel; with a hero, break the title into three lines."""
     plain = title.replace('<br>', ' ').replace('<em>', '').replace('</em>', '')
     tall = title.count('<br>') >= 2

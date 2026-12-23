@@ -4,7 +4,7 @@
      panels       top 176 … bottom 898 (height 722 when one row); every gutter 24 px; inner padding 20 px; transparent
      closing line white card, x 130–1790, bottom 80 → spans y 922–1000 (one line of 30 px)
      cite         left 130, bottom 30, 17 px · slide number bottom right (engine)
-   Figures sit directly on the warm stage. White is for a card that holds one thing: one formula, one chart
+   Figures sit directly on the white stage. A card (thin outline, faint shadow) holds one thing: one formula, one chart
    among several (.panel.card), the closing line. No coloured bars, gradients or tracking. */
 
 .slide > .kicker { left: 130px; letter-spacing: .02em; text-transform: none; font-size: 21px; font-weight: 600; }
@@ -12,7 +12,7 @@
 
 /* panels */
 .panel { position: absolute; background: transparent; }
-.panel.card { background: #fff; border-radius: 16px; box-shadow: 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); }
+.panel.card { background: #fff; border-radius: 16px; box-shadow: 0 0 0 1px #DCE3E8, 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); }
 .panel > svg.sc { left: 20px; top: 20px; }
 .panel > .figwrap { position: absolute; left: 20px; top: 20px; }
 .panel > .cap { position: absolute; left: 20px; right: 20px; bottom: 16px; margin: 0; font-size: 19px; color: var(--muted); line-height: 1.35; }
@@ -22,7 +22,7 @@
 
 /* closing line: one white card under the figures */
 .slide > .takeaway, .slide > .takeaway.blue, .slide > .takeaway.teal, .slide > .takeaway.violet, .slide > .takeaway.coral, .slide > .takeaway.navy, .slide > .takeaway.solid {
-  background: #fff; border: 0; border-radius: 16px; box-shadow: 0 1px 2px rgba(31,41,51,.05), 0 6px 24px rgba(31,41,51,.07);
+  background: #fff; border: 0; border-radius: 16px; box-shadow: 0 0 0 1px #DCE3E8, 0 1px 2px rgba(31,41,51,.05), 0 6px 24px rgba(31,41,51,.07);
   padding: 18px 30px; left: 130px; right: 130px; bottom: 80px; text-align: center; font-size: 30px; font-weight: 600; color: var(--navy); line-height: 1.4; }
 .progress { background: #D9DEE3; height: 3px; }
 .cite { left: 130px; font-size: 17px; }
@@ -60,7 +60,7 @@ svg.sc .x { stroke: #D1495B; stroke-width: 4; stroke-linecap: round; }
    .fx .k     = a Korean caption line inside a strip (24 px, regular, ink-soft) */
 .panel > .fx { position: absolute; margin: 0; white-space: nowrap; line-height: 1.25; font-size: 24px; font-weight: 600; color: var(--ink); }
 .panel > .fx.box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box;
-  padding: 8px 18px; border-radius: 12px; background: #fff; box-shadow: 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); font-size: 26px; overflow: hidden; }
+  padding: 8px 18px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #DCE3E8, 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); font-size: 26px; overflow: hidden; }
 .panel.card > .fx.box { background: #F4F6F8; box-shadow: none; }
 .panel > .fx.box.left { align-items: flex-start; }
 .panel > .fx.blue, .panel.card > .fx.blue { background: #DCE6F5; box-shadow: none; color: var(--navy); }
@@ -100,7 +100,7 @@ body.no-tracker .slide > .tracker { display: none; }
 .bt td.em { font-weight: 750; color: var(--navy); }
 .bt td small { display: block; margin-top: 4px; font-size: 23px; font-weight: 500; color: var(--muted); }
 
-.tile { position: absolute; box-sizing: border-box; border-radius: 14px; background: #fff; box-shadow: 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); }
+.tile { position: absolute; box-sizing: border-box; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px #DCE3E8, 0 1px 2px rgba(31,41,51,.05), 0 4px 16px rgba(31,41,51,.06); }
 .tile > h3 { position: absolute; left: 26px; top: 22px; margin: 0; font-size: 24px; font-weight: 700; color: var(--navy); line-height: 1.25; white-space: nowrap; }
 .tile > svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .tile > svg text { font-family: var(--sans); fill: var(--ink); }

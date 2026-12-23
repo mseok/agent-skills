@@ -6,7 +6,8 @@ Choose the medium per panel while planning the composition. Write down what the 
 |---|---|---|
 | The depth, fit, occlusion or surface of an object | A genuine render of the relevant model, simulation or geometry | Labels, cut lines, contact markers, scale and uncertainty |
 | A particular specimen, stain, acquisition or measured field | The corresponding original image with documented processing | Regions, channel keys and a calibrated bar |
-| The topology of a cell, a change of state, a process or a small legend key | A clear vector drawing. Use a depth rendering in the detail view if the topology is hidden in projection | Names, arrows, shared components and the link to the detail |
+| An animal, organ, tissue, cell, organelle or whole protein, as an explanation | A vector drawing by [biology illustration](biology.md) | Names, arrows and the link to the data |
+| A change of state, a process or a small legend key | A clear vector drawing. Use a depth rendering in the detail view if the topology is hidden in projection | Names, arrows, shared components and the link to the detail |
 | A purely conceptual scene with no claim about exact geometry | Original illustration, including an optional rendered illustration where layering or material helps | Text, definitions and a clear indication that the scene is illustrative |
 | A quantity or distribution | Vector marks from the data | Points, axes, thresholds, error bars and keys |
 

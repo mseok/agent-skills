@@ -1,0 +1,5 @@
+#!/bin/bash
+# svg_png.sh W H file.svg ... : render each SVG to a PNG beside it with Chrome (CHROME overrides the path), three at a time
+[ $# -ge 3 ] || { echo "usage: svg_png.sh W H file.svg ..." >&2; exit 1; }; W=$1; H=$2; shift 2; C="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"; [ -x "$C" ] || C=$(command -v google-chrome chromium chromium-browser | head -1); [ -n "$C" ] || { echo "Chrome not found; set CHROME" >&2; exit 1; }; export W H C
+one(){ F=$(cd "$(dirname "$1")" && pwd)/$(basename "$1"); O="${F%.svg}.png"; U=$(mktemp -d); rm -f "$O"; "$C" --headless=new --hide-scrollbars --no-first-run --user-data-dir="$U" --window-size=$W,$H --screenshot="$O" "file://$F" >/dev/null 2>&1 & p=$!; for i in $(seq 60); do sleep .5; [ -s "$O" ] && break; done; sleep .3; kill $p 2>/dev/null; wait $p 2>/dev/null; rm -rf "$U"; [ -s "$O" ] && echo "$O" || { echo "no PNG for $1" >&2; return 1; }; }
+export -f one; printf '%s\0' "$@" | xargs -0 -P 3 -I{} bash -c 'one "$1"' _ {}

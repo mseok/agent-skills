@@ -1,5 +1,7 @@
 # QA and delivery
 
+A deck on one carrying picture is measured by its own `kit/stage_check.py` ([carrying-picture.md](carrying-picture.md), section 6) in place of `check_deck.py` and `check_layout.py`; the inspection pass, `pdf_compare.py`, publishing and the report below apply to it unchanged.
+
 All commands run from the skill directory with absolute paths; `CHROME` may point at another Chromium build. Outputs go under the deck folder's `qa/`, never into the skill.
 
 ```sh
@@ -20,7 +22,8 @@ Run `check_layout.py` in headless Chrome to measure text, shapes, paths, rasters
 
 - Keep every label inside its panel, stage and SVG viewport, clear of the 20 px panel padding. Check shapes and images for clipping as well.
 - Keep glyphs clear of other labels, HTML blocks, rasters, and the rims of rectangles, circles, ellipses and polygons. Keep reference lines clear of value labels. Inspect curves, polylines and polygon edges too, including arrowheads and trapezoids.
-- Keep slide-level HTML blocks separate. A research title or closing line must fit one line; a wrapped title can overlap the subtitle or panels. Folio rail titles may wrap to four lines (`title-too-long`; see `folio.md`).
+- Never use a horizontal ball-and-stick plot (`ball-and-stick`): three or more rows of a level line ending in a dot or joining two dots.
+- Keep slide-level HTML blocks separate. A research title or closing line must fit one line; a wrapped title can overlap the subtitle or panels.
 - Render every formula and keep it within its HTML block. Check for a `.katex-error` span or visible TeX commands, dollar delimiters and HTML entities. Escape an entity only once so that an expression such as `\beta > 0` renders correctly.
 - Leave at least 6 px between box text and either side and at least 3 px above and below.
 
@@ -36,7 +39,6 @@ Inspection pass (the part no script does): open every full-size PNG; look for ro
 
 Publish (Mac mini): copy the deck into a clean bundle with `deck.pdf` beside `index.html`, run the host's `publish.py` with `--entry index.html --slug <talk>-<date>[-vN]`, then verify the served state — `curl` the local URL and `cmp` the bytes with the source `index.html`; request every asset the page needs (css, js, fonts, each figure, `deck.pdf`) and expect 200 with the right sizes; request the HTTPS URL with `--resolve` to the Tailscale address and expect 200 with `ssl_verify=0`. Give the user the HTTPS link first and the local link second. Previous slugs stay online; name the current one.
 
-A deck in the Folio layout (`folio.md`) runs the same commands; both checkers switch to its grid and rules by themselves.
 
 Report format: done/blocked per requested slide; what was verified (check_deck result, PNGs inspected, PDF pages and fonts, served bytes identical, assets 200, HTTPS verified); what was not (keyboard interactions such as the presenter window, other browsers); visible word count per slide from `check_deck.py` when the user is watching text density; and any scientific content you added beyond the approved storyline, as a question, never silently.
 

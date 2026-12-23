@@ -17,7 +17,7 @@ Score the research theme with `scripts/score_deck.py`. Measurement contributes 6
 | D2 | Decoration | 4 | Deduct 1 per violation type found in HTML/CSS, down to 0. Check colored quote bars or callouts, gradient text, letter-spaced capitals, colored progress bars and animated canvases. |
 | E1 | Citation line | 4 | Multiply 4 by the fraction of content slides with a source locator such as §, Table, Fig., Appendix or Observation in the citation line. |
 | E2 | Speaker notes | 4 | Multiply 4 by the fraction of content slides with at least 200 characters of notes including a source token and the source of the numerical claims. |
-| F | Research theme | 5 | Deduct 1 per violation type. Use a warm off-white stage with figures placed directly on it, white cards for single items, a white closing-line card, kicker and h2, Pretendard and static SVG scenes. |
+| F | Research theme | 5 | Deduct 1 per violation type. Use a plain white stage with figures placed directly on it, outlined cards for single items, an outlined closing-line card, kicker and h2, Pretendard and static SVG scenes. |
 
 ## Judged criteria
 
@@ -27,7 +27,7 @@ Use a separate model run that did not build the deck. Use the fixed comparison j
 |---|---|---:|---|
 | G | One message per slide | 10 | The h2 gives the topic, the closing line states the finding and the figure supplies evidence for that specific claim. Multiply the mean by 5. |
 | H | Textbook-quality figures | 14 | Use consistent shapes and colors for recurring actors, a change label on each arrow, attached arrowheads and a mechanism that reaches its outcome or effect. Draw charts from numbers and show the key value. Show the equation when presenting a definition or derivation. Deduct for generic chains of boxes with only stage names. Multiply the mean by 7. |
-| I | Layout | 8 | Check consistent margins, balanced panels, overlaps, cramped areas and empty bands. Place figures on the warm stage, use white cards for single items and align the content's left edge with the title. Keep one relation on one line when it fits. Distinct equations may occupy separate lines. Deduct for large white frames around figures or decorative quote bars, gradients and accents. Multiply the mean by 4. |
+| I | Layout | 8 | Check consistent margins, balanced panels, overlaps, cramped areas and empty bands. Place figures on the white stage, use outlined cards for single items and align the content's left edge with the title. Keep one relation on one line when it fits. Distinct equations may occupy separate lines. Deduct for large frames around figures or decorative quote bars, gradients and accents. Multiply the mean by 4. |
 | J | Readability at 2 m | 8 | The audience can read the key value and claim at 2 m. Copy is light, without lines of tiny detail. Multiply the mean by 4. |
 
 ## Scoring integrity

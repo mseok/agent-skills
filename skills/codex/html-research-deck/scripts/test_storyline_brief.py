@@ -31,5 +31,22 @@ class BriefApprovalTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
 
 
+class PictureTests(unittest.TestCase):
+    def snap(self, brief, *slides):
+        s = base({'user_reference': 'brief.json', 'basis': 'brief'})
+        s['brief'].update(layout='picture', **brief)
+        s['slides'] = [dict(s['slides'][0], id=f's{i}', **x) for i, x in enumerate(slides)]
+        return run(s)
+
+    def test_picture_with_stops_and_one_plain_slide_passes(self):
+        r = self.snap({'picture': 'a row of blocks'}, {'stop': 'whole row', 'change': 'start'}, {'stop': 'third block', 'change': 'it is gone'}, {'plain': True})
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_missing_picture_stop_or_too_many_plain_slides_fail(self):
+        stop = {'stop': 'a', 'change': 'b'}
+        for brief, slides in (({}, [stop]), ({'picture': 'p'}, [stop, {'stop': 'a'}]), ({'picture': 'p'}, [stop, {'plain': True}, {'plain': True}])):
+            self.assertNotEqual(self.snap(brief, *slides).returncode, 0)
+
+
 if __name__ == '__main__':
     unittest.main()
