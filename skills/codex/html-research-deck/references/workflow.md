@@ -4,7 +4,7 @@ Use one note per actual presentation, separate from cumulative scientific questi
 
 Retain purpose, audience, duration, slide language, intended outcome; current storyline and open decisions; approved version/date and actual user reference; per-slide ID, role, message, evidence, visual and transition; the carrying picture with its runner-up and the user's answer to it; original question/experiment links with conditions; latest user-edited deck path; missing figures/data and material QA limitations.
 
-For a new talk whose language is unspecified, ask whether to prepare the slides in Korean or English and keep language pending until answered. The user may request both. Retain the actual language decision/reference; conversation language and previous talks do not establish it. Existing user choices for this same talk remain valid on resume.
+For a new talk whose language is unspecified, ask whether to prepare the slides in Korean or English and keep language pending until answered. The user may request both. Retain the actual language decision/reference; conversation language and previous talks do not establish it. In the same message ask whether the deck is one picture with a moving camera or slide by slide, with a recommendation and its reason (`SKILL.md`, Storyline step 3), and retain that decision too. Existing user choices for this same talk remain valid on resume.
 
 Use `knowledge_search` for presentation notes, `investigation_context` for research questions, and bounded `knowledge_read`/section/batch reads for evidence. All Vault reads use the bridge, including `attachment_preview` for images. Obtain full assets through supported bridge mechanisms or explicit host-qualified original locations, not the Vault filesystem.
 

@@ -1,6 +1,6 @@
 # Research theme: slide by slide
 
-The layout for a talk that no single picture can carry, or when the user prefers it: every slide has its own figure on a plain white ground, a short title and one closing line. The storyline, the benchmark, revisions, archive and gates are in `SKILL.md`; script paths are relative to the skill directory.
+The layout for a talk the user wants slide by slide, or that no single picture can carry: every slide has its own figure on a plain white ground, a short title and one closing line. The storyline, the benchmark, revisions, archive and gates are in `SKILL.md`; script paths are relative to the skill directory.
 
 ## Build
 

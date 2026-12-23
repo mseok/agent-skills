@@ -2,7 +2,7 @@
 
 The whole talk is one drawing, and each slide is a camera stop inside it. The listener always knows where they are, and each message is something that happens in front of them: a block disappears, a layer lights up, a gap widens.
 
-The picture is found **with the storyline, before approval**. It decides the order of the slides, what one slide may carry and what becomes a note, so it cannot be added afterwards.
+This is the layout for a talk whose user chose the moving camera (`SKILL.md`, Storyline step 3). The picture is found **with the storyline, before approval**. It decides the order of the slides, what one slide may carry and what becomes a note, so it cannot be added afterwards.
 
 ## 1. Find it while the storyline is still open
 
@@ -26,7 +26,7 @@ The picture is found **with the storyline, before approval**. It decides the ord
    - Does it claim anything the evidence does not: a size, an order, a cause, an equality?
    - Do all stops fit in one drawing, within about twenty times zoom?
 5. **Show it to the user with the storyline.** Before the slide table: the one sentence, the recommended picture and why it fits, on how many of the content slides the change alone says the message (name the others), and the runner-up in one line. In the table, `visual` says where the camera stands and what changes from the slide before. Then ask one question: does this picture carry your talk? Add a rough storyboard when words leave it open: the world in plain grey shapes, one frame per slide (section 6 commands plus `scripts/contact_sheet.sh`). It takes minutes and settles more than a paragraph.
-6. **When none passes, say so and use the research theme.** Surveys of many papers, lists of unrelated results, benchmark reports and long derivations often have no such picture; a forced one hides the content. In a longer talk the picture carries the core and returns after each excursion; the title, a definition, a large table and backup slides are plain slides in the same type and colours. If it carries fewer than half of the content slides, it is not carrying the talk.
+6. **When none passes, say so and propose the research theme.** Surveys of many papers, lists of unrelated results, benchmark reports and long derivations often have no such picture; a forced one hides the content. In a longer talk the picture carries the core and returns after each excursion; the title, a definition, a large table and backup slides are plain slides in the same type and colours. If it carries fewer than half of the content slides, it is not carrying the talk.
 
 Record the choice in `storyline.json`: `brief.layout = "picture"`, `brief.picture` = the picture in one sentence, and for each slide `stop` and `change`, or `plain: true` ([format](storyline-format.md)).
 
@@ -58,7 +58,7 @@ Record the choice in `storyline.json`: `brief.layout = "picture"`, `brief.pictur
 
 ## 5. Move, or do not
 
-**One deck serves both.** With movement (the default) the camera travels between the stops. Without it every slide is simply there at the next key press, as in an ordinary deck. The pictures, words and PDF are the same. `Deck(..., motion=False)` builds the version that opens without movement, and the `M` key switches either version while presenting. Build with movement unless the user asks for the other; do not make it a question before the storyline. Every slide must therefore be complete at rest: what happened since the slide before is also readable from the still picture and its title.
+**One deck serves both.** With movement (the default) the camera travels between the stops. Without it every slide is simply there at the next key press, as in an ordinary deck. The pictures, words and PDF are the same. `Deck(..., motion=False)` builds the version that opens without movement, and the `M` key switches either version while presenting. Once the user has chosen this layout, build with movement unless they ask for the other; that is not a second question. Every slide must therefore be complete at rest: what happened since the slide before is also readable from the still picture and its title.
 
 With movement, the words belong to the picture. Names, numbers and leaders ride along with it while they fade, the picture changes on the way, and the new words settle in as the camera stops. The engine does this. Words that stay fixed on the screen while the picture moves under them look like a mistake.
 
