@@ -20,3 +20,12 @@
 - Do not add contract-style prose (Requires/Ensures/Trusted guidance text) to this skill. An A/B over three hard items found
   no measurable difference: Opus 5.5 at medium effort passed 15 of 15 runs with and without it. The checker carried the
   effect, not the wording.
+
+# Scaling up from pilot to bulk runs (2026-12-28)
+
+- Do not add a heavy domain-specific pre-run JSON checker before exploratory runs or small pilots: a schema overfitted to
+  discrete-pool benchmarks risks false alarms on legitimate domain correlations and slows down starting experiments.
+- Place the lightweight check at the pilot-to-bulk scale-up boundary instead (`SKILL.md`, section 1b): print an arm-parity
+  and `$0` random-floor table, include a cheap null/vanilla control on the small pilot while inspecting 2-3 raw task inputs
+  and labels directly, and run one fresh read-only code audit of curation, oracle and baseline functions before committing
+  bulk spend.

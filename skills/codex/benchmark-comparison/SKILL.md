@@ -26,6 +26,14 @@ Read the project's facts file (`PROJECT_FACTS.md` or the task-state `decisions`)
 
 Settle factual rows (which inputs, seeds and variants exist per dataset and how they correspond) from the files first, then ask any remaining unknown choices in one round with a recommendation; do not fill from memory. If the facts file does not exist, create it from the answers and record it in the task state so the next thread reads it.
 
+## 1b. Before scaling up from pilot to bulk runs
+
+Exploratory runs and small pilots (`n = 2..3`) should start fast without ceremony. Before scaling a pilot into a bulk multi-arm or expensive run, do three lightweight checks:
+
+1. **Arm parity and `$0` floor table:** print every arm's model, reasoning effort, retry limit, budget and local tools (e.g. RDKit, Python scratchpad) side by side, alongside a `$0` uniform-random (or trivial heuristic) floor. Fix any unintended asymmetry or sub-random baseline before launching paid runs.
+2. **Pilot null control and 3-sample inspection:** include at least one cheap null/reference arm (`blind`, `shuffled`, or a vanilla tool-using agent) on the small pilot, and inspect 2-3 raw task inputs and ground-truth labels directly before scaling up.
+3. **One isolated code audit:** before committing bulk spend, have a fresh read-only reviewer inspect the curation/oracle code and each baseline's core function for leaks or bugs (`check_results.py` and `check_auc.py` explicitly leave raw inputs and baseline code unchecked).
+
 ## 2. Compute with receipts
 
 - Derive membership from the manifest; never hardcode a historical count. Report the population of every cell (n per method per subset) in a denominator table next to the results.
