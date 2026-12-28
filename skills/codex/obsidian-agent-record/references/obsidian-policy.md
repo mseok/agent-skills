@@ -27,8 +27,8 @@ once per task and reuse it.
 
 | Host | Read | Write |
 |---|---|---|
-| Mac mini (`local`) | the whole vault except hidden folders (`.obsidian`, `.git`, `.trash`) | `knowledge_revise`: revise, create, move, delete and undelete any `.md`, `.base` or `.canvas` note outside hidden folders; plus every remote right |
-| Remote hosts | `People/`, `People.md`, `Slides/`, `Concepts/`, `Writing/`, `Notes/`, `Inbox/Agents/`, `AGENTS.md`, `HOME.md` | `record_create` and `record_append` in `Inbox/Agents/<host>/`, `research_capture` on shared question reports, `note_draft_create`, `knowledge_revise` of their own records and of question reports, `attachment_upload` |
+| All registered hosts | the whole vault except hidden folders | Within assigned scopes, `knowledge_revise` can create, revise, move, delete and undelete any visible `.md`, `.base` or `.canvas` note. Drafts, uploads, research capture and same-host record creation and append remain available. |
+| ChatGPT OAuth connector | People, Slides, Concepts, Writing, Notes, Inbox/Agents and the approved root documents | Drafts, own records and shared question reports |
 
 - Every revision checks the expected SHA and keeps the exact prior content;
   `history`, `read_revision` and `restore` recover it. A `revision_conflict`
@@ -59,7 +59,7 @@ once per task and reuse it.
 | Place | Holds | Written by |
 |---|---|---|
 | root | `HOME.md`, `AGENTS.md`, `People.md` and one project overview note per project, named after the project (`kind/project-hub`). An overview note holds only Bases views that list the project's notes by `project` and `project/*` | the user; agents on request, and the overview-note rule below |
-| `Writing/` | the user's own essays, reflections, meeting records and personal synthesis | `note_draft_create` on explicit request |
+| `Writing/` | the user's own essays, reflections, meeting records and personal synthesis; revise living documents such as prompts in place rather than creating versioned duplicates unless asked | `note_draft_create` on explicit request; `knowledge_revise(revise)` on explicit update |
 | `Concepts/` | reusable definitions, mechanisms and background explanations | `knowledge_revise(create)` on explicit request |
 | `People/` | one note per person (`kind/person`), indexed by `People.md` | on explicit request |
 | `Study/` | study notes for a book or course: one subfolder per source holding a hub note named after the source and one note per chapter or section (`kind/study`) | on explicit request, from the Study template; no `writer` or `reviewed` |
@@ -67,7 +67,7 @@ once per task and reuse it.
 | `Inbox/Agents/<host>/` | agent records and question reports; later agents search and fetch them, the user does not read every one | the gateway chooses the path |
 | `Notes/` | the user's older research notes | the user; agents revise only on request |
 | `Sources/` | papers, clippings and other external material | the user |
-| `Archive/` | frozen history and imported old records | nobody unless the user asks |
+| `Archive/` | frozen history, imported old records, and user-selected archived Writing notes under `Archive/Writing/` | nobody unless the user asks (only the user decides which `Writing/` notes move to `Archive/Writing/`) |
 | `Attachments/` | figures and files registered by the gateway | `attachment_upload` |
 | `Templates/` | one template per note type and `Bases/Research.base` (section 5) | agents on request |
 | `Excalidraw/` | drawings | the user |
@@ -262,6 +262,6 @@ asks about a turn without a milestone, answer with `research_disposition`
 
 Do not use or recreate: the LLM Wiki contract (`LLM-WIKI.md`) and `Derived/`,
 the vault `STYLE.md` and `CLAUDE.md` (merged here), `maintenance-scope.json`
-(the Mac mini host no longer needs a scope), `review_status`, `knowledge_state`
+(registered hosts no longer need a maintenance scope), `review_status`, `knowledge_state`
 and `categories`, Daily notes, the iCloud vault copies, the read-only pilot vault
 (`namespace: pilot`; `both` now means the main vault) and the `SPIRAL.md` hub.
