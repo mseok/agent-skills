@@ -159,7 +159,10 @@ function openSmsOtp(config, requestedAtMs, timeoutMs = 90000) {
   return {ready, code, close:() => finish(failure('sms_otp_closed'))};
 }
 // END openSmsOtp
-async function nativeState(preflight) {return JSON.parse((await run(preflight, [], {timeout:10000})).stdout);}
+async function nativeState(preflight, allowHostedTray = false) {
+  const args = allowHostedTray ? ['--hosted-tray'] : [];
+  return JSON.parse((await run(preflight, args, {timeout:10000})).stdout);
+}
 async function launchIvanti(launcher) {
   try {
     const result = JSON.parse((await run(launcher, [], {timeout:10000,maxBuffer:8192})).stdout);
@@ -179,12 +182,12 @@ async function exitIvanti(menuExit) {
   } catch {return false;}
 }
 async function readyNativeState(preflight, launcher) {
-  let state = await nativeState(preflight);
+  let state = await nativeState(preflight, true);
   if (!state.axTrusted || state.ivantiRunning) return state;
   if (!await launchIvanti(launcher)) return state;
   for (let i = 0; i < 20; i++) {
     await delay(500);
-    state = await nativeState(preflight);
+    state = await nativeState(preflight, true);
     if (state.ivantiRunning && state.trayObserved && state.exactProfile) return state;
   }
   return state;
@@ -212,12 +215,69 @@ function nativeConnected(state) {
   return state.trayObserved && state.exactProfile && state.profileDisconnectAvailable && !state.profileConnectAvailable && !state.noActiveConnections;
 }
 function nativeInactive(state) {
-  return state.trayObserved && state.exactProfile && state.noActiveConnections && state.profileConnectAvailable && !state.profileDisconnectAvailable;
+  return Boolean(state.hostedInactiveConfirmed) || (state.trayObserved && state.exactProfile && state.noActiveConnections && state.profileConnectAvailable && !state.profileDisconnectAvailable);
+}
+async function sshCheck(independent = false) {
+  const options = independent ? ['-o','ControlMaster=no','-o','ControlPath=none','-o','ClearAllForwardings=yes'] : [];
+  await run('/usr/bin/ssh', ['-o','BatchMode=yes','-o','ConnectTimeout=7','-o','ConnectionAttempts=1',...options,loadSettings().sshTarget,'hostname'], {timeout:9500});
+}
+async function ivantiLogInactive(state) {
+  if (!state.ivantiRunning || !state.ivantiPid || state.pulseNetworkUp || state.pulseKaistNetwork) return false;
+  let fh;
+  try {
+    fh = await fs.open('/private/var/log/Pulse Secure/Logging/ISACEvents.log', 'r');
+    const {size} = await fh.stat();
+    const length = Math.min(size, 262144);
+    const buffer = Buffer.alloc(length);
+    await fh.read(buffer, 0, length, size - length);
+    const lines = buffer.toString('utf8').split(/\r?\n/);
+    if (size > length) lines.shift();
+    let last = 'unknown';
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (/\[Service\] - Ivanti Secure Access Service stopping$/.test(line)) {last = 'stopping';continue;}
+      if (/\[Service\] - Ivanti Secure Access Service starting$/.test(line)) {last = 'service_started';continue;}
+      const ui = /\[UI\] - UI provider registered - Process: Ivanti Secure Access \(PID: (\d+)\)$/.exec(line);
+      if (ui) {
+        if (Number(ui[1]) === state.ivantiPid && last === 'service_started') last = 'ui_ready';
+        continue;
+      }
+      if (/\[VPN\] - (?:Downloading manifest file for SetupClient|SetupClient manifest file download successful)$/.test(line)) {
+        last = 'connecting';continue;
+      }
+      const sa = /\[State\] - (?:\[ERROR\] )?Connection 'SA \(kvpn\.kaist\.ac\.kr\)' - ([a-z ]+)$/.exec(line);
+      if (sa) {last = sa[1].trim();continue;}
+      if (/\[State\] - /.test(line)) last = 'other';
+    }
+    return last === 'disconnected' || last === 'ui_ready';
+  } catch {return false;}
+  finally {if (fh) await fh.close().catch(() => {});}
+}
+async function hostedRecoveryConfirmed(state) {
+  // During login or an Ivanti state transition, a missing menu is not proof
+  // that the connection is down. Even a stale Disconnect/Connect snapshot
+  // must never interrupt a tunnel that still reaches the SSH target.
+  // When macOS 27 hides the hosted status item (e.g. auto-hidden menu bar),
+  // confirm the inactive state from Ivanti's event log and SystemConfiguration.
+  const inactive = nativeInactive(state) || (!state.trayObserved && await ivantiLogInactive(state));
+  if (!inactive) return false;
+  return !(await sshCheck(true).then(()=>true,()=>false));
 }
 async function verifySsh() {
   stage = 'ssh';
-  try {await run('/usr/bin/ssh', ['-o','BatchMode=yes','-o','ConnectTimeout=10','-o','ConnectionAttempts=1',loadSettings().sshTarget,'hostname'], {timeout:15000});}
+  try {await sshCheck();}
   catch {stop('ssh_check_failed');}
+}
+async function ivantiRouteActive(state) {
+  if (!state.hostedTraySupported || !state.pulseKaistNetwork) return false;
+  try {
+    const target = loadSettings().sshTarget;
+    const ssh = await run('/usr/bin/ssh',['-G','--',target],{timeout:2000});
+    const host = /^hostname (\S+)$/m.exec(ssh.stdout)?.[1];
+    if (!host) return false;
+    const route = await run('/sbin/route',['-n','get','-inet',host],{timeout:3000});
+    return /^\s*interface: utun\d+$/m.test(route.stdout);
+  } catch {return false;}
 }
 async function authState(page) {
   return page.evaluate(() => {
@@ -417,7 +477,7 @@ async function main() {
     stage = 'native';
     const state = await nativeState(preflight);
     if (!state.axTrusted) stop('accessibility_unavailable');
-    if (nativeConnected(state)) {
+    if (nativeConnected(state) || await ivantiRouteActive(state)) {
       await verifySsh();
       emit({status:'connected',native:'SA',ssh:'ok',attempts:0,reusedConnection:true});
     } else {
@@ -426,19 +486,28 @@ async function main() {
     }
     return;
   }
+  const before = await nativeState(preflight);
+  if (!before.axTrusted) stop('accessibility_unavailable');
+  if (await ivantiRouteActive(before)) {
+    await verifySsh();emit({status:'connected',native:'SA',ssh:'ok',attempts:0,reusedConnection:true});return;
+  }
+  if (before.hostedTraySupported && before.pulseNetworkUp) stop('native_state_pending');
   const ivantiLauncher = await helper('launch-ivanti');
   const ivantiRestarter = await helper('restart-ivanti');
   const ivantiMenuExit = await helper('exit-ivanti');
   const ivantiHider = await helper('hide-ivanti');
   let initial = await readyNativeState(preflight,ivantiLauncher);
-  if (!nativeConnected(initial)) await hideIvanti(ivantiHider);
-  if (!nativeConnected(initial) && !nativeInactive(initial) && initial.axTrusted && initial.ivantiRunning) {
+  if (initial.hostedTraySupported && !nativeConnected(initial)) {
+    if (!initial.axTrusted) stop('accessibility_unavailable');
+    if (initial.pulseNetworkUp || !await hostedRecoveryConfirmed(initial)) stop('native_state_pending');
+    if (!nativeInactive(initial)) initial = {...initial, hostedInactiveConfirmed: true};
+  } else if (!nativeConnected(initial) && !nativeInactive(initial) && initial.axTrusted && initial.ivantiRunning) {
     const recovered = await recoverNativeState(preflight,ivantiRestarter,ivantiMenuExit,ivantiLauncher);
     if (!recovered) stop('native_restart_failed');
     initial = recovered;
   }
   if (!nativeConnected(initial)) await hideIvanti(ivantiHider);
-  if (!initial.axTrusted || !initial.trayObserved || !initial.exactProfile) stop('native_state_unavailable');
+  if (!initial.axTrusted || (!initial.hostedInactiveConfirmed && (!initial.trayObserved || !initial.exactProfile))) stop('native_state_unavailable');
   if (nativeConnected(initial)) {
     await verifySsh();emit({status:'connected',native:'SA',ssh:'ok',attempts:0,reusedConnection:true});return;
   }
@@ -467,7 +536,8 @@ async function main() {
   let connected = false;
   const nativeDeadline = Date.now() + 180000;
   while (Date.now() < nativeDeadline) {
-    if (nativeConnected(await nativeState(preflight))) {connected = true;break;}
+    const state = await nativeState(preflight);
+    if (nativeConnected(state) || await ivantiRouteActive(state)) {connected = true;break;}
     // A post-launch 1382 sheet can mask the tray's Disconnect item even when
     // the native SA connection has succeeded.  Dismiss only that exact sheet;
     // never press Retry or interact with any credential/OTP UI.
