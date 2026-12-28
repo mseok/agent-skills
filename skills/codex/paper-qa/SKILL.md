@@ -1,6 +1,6 @@
 ---
 name: paper-qa
-description: Run an exhaustive pre-submission QA audit on a manuscript project (multi-file LaTeX, BibTeX, figures and compiled PDF) for either journal papers (Nature-family and general scientific journals) or ML conference submissions (NeurIPS, ICML, ICLR, CVPR). Combines deterministic project-wide static checks, batched parallel semantic rule review (at most 5 rules per pass), page-by-page PDF visual inspection, original figure checks and handoff to reference-verification, producing a read-only Ctrl+F searchable FAIL/WARN report. Not for drafting or revising prose (paper-writing), grant or R&D proposals (proposal-writing, proposal-qa), creating figures (nature-figure, concept-figure) or simulating editorial desk screening (journal-editor-review).
+description: Run an exhaustive pre-submission QA audit on a manuscript project (multi-file LaTeX, BibTeX, figures and compiled PDF) for either journal papers (Nature-family and general scientific journals) or ML conference submissions (NeurIPS, ICML, ICLR, CVPR). Combines deterministic project-wide static checks, batched parallel semantic rule review (at most 5 rules per pass), page-by-page PDF visual inspection, original figure checks and handoff to reference-verification, producing a read-only Ctrl+F searchable FAIL/WARN report. Not for drafting or revising prose (paper-writing), grant or R&D proposals (proposal-writing, proposal-qa), creating figures (nature-figure, concept-figure) or simulating editorial desk screening.
 ---
 
 # Pre-submission paper QA

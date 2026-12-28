@@ -10,12 +10,11 @@ for setup, requirements, and validation limits.
 - `skills/codex/`: canonical single source for shared skills installed across Codex, Claude and Antigravity (Gemini), including `nature-figure` and `html-research-deck` (talk storylines and HTML slide decks; PPTX decks in the dissertation style on request, with the Pretendard font bundled under `assets/pptx/fonts` and installed automatically).
 - `skills/claude` and `skills/gemini`: relative links to `codex` so Codex, Claude and Antigravity share the exact same skill set from one source.
 - Retired skills are deleted, not archived; recover one from the Git history when it is needed again.
-- `skills/codex/verification-before-completion/` is adapted from obra/superpowers at upstream commit `8ca22db` under MIT. Its LICENSE is included with the skill.
 - `hwp-agent-edit` is not in this repository. Its only source is `skills/hwp-agent-edit` in the hwp-local-editor checkout, which links it into `~/.codex/skills` and `~/.claude/skills` with `node scripts/install-skill.mjs --link` (and into Antigravity via `~/dot/bin/install_gemini.sh`); a host has the skill only where that checkout is installed.
 
 ## Skills
 
-All 23 shared skills live under `skills/codex/` and are shared across Codex, Claude Code and Antigravity (`skills/claude -> codex`, `skills/gemini -> codex`).
+All 17 shared skills live under `skills/codex/` and are shared across Codex, Claude Code and Antigravity (`skills/claude -> codex`, `skills/gemini -> codex`).
 
 ### Papers, Proposals & Applications
 
@@ -41,9 +40,6 @@ All 23 shared skills live under `skills/codex/` and are shared across Codex, Cla
 | Skill | Role |
 |---|---|
 | `reference-verification` | Verify bibliography metadata against official records and audit citation claim support |
-| `journal-editor-review` | Simulate target-journal editorial screening or peer review against official journal criteria |
-| `research-review` | Investigate papers, compare prior art, audit novelty and evaluate research ideas |
-| `single-paper-review` | Create a detailed Korean Obsidian review note for a single paper with embedded figures |
 | `research-workflow` | Maintain cumulative Obsidian research question reports across sessions and hosts |
 | `experiment-ledger` | Record comparable terminal experiment outcomes and link them to question reports |
 | `obsidian-agent-record` | Create or revise reusable agent-facing records in Obsidian (`Inbox/Agents`) |
@@ -54,11 +50,8 @@ All 23 shared skills live under `skills/codex/` and are shared across Codex, Cla
 | Skill | Role |
 |---|---|
 | `harness-maintenance` | Maintain shared rules, skills, Antigravity plugin, host parity and A/B skill evaluations |
-| `thread-handoff` | Cross-thread/harness handoffs (`codex-task-state`), swarm/subagent preflight and bulk thread operations |
-| `host-context` | Read and maintain host topology, SSH aliases, standing services and tool paths |
 | `llm-quota` | Check live Codex, Claude and Gemini subscription quotas and recorded bridge API estimates without inference |
 | `message-as-user` | Draft or prepare external messages (email, Slack, collaborator notes) in the user's voice |
-| `verification-before-completion` | Require fresh command evidence before claiming work is complete, fixed or passing |
 
 
 ## Install or migrate

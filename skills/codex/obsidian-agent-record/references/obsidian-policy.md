@@ -2,8 +2,7 @@
 
 This file is the single source of the rules for the user's Obsidian vault. Skills
 (`research-workflow`, `experiment-ledger`, `obsidian-agent-record`,
-`obsidian-user-note`, `html-research-deck`,
-`single-paper-review`) carry only their procedures and point here. The vault's
+`obsidian-user-note`, `html-research-deck`) carry only their procedures and point here. The vault's
 own `AGENTS.md` is a short map that points here. The gateway enforces the
 permissions in section 2. Change a rule here, not in a copy; read this file
 once per task and reuse it.
@@ -104,7 +103,7 @@ asks about a turn without a milestone, answer with `research_disposition`
 - One template per note type lives in `Templates/`, kepano style: `Person`,
   `Writing`, `Meeting`, `Concept`, `Experiment`, `Paper`, `Slides`, `Study`, `Project` and
   `Weekly Note` (Periodic Notes is off; weekly notes are not created); `Single
-  Paper Review Template` belongs to its skill and uses the Paper fields with
+  Paper Review Template` is for paper summaries and uses the Paper fields with
   `kind/paper-review`. The
   unique-note command creates `Writing/YYYY-MM-DD HHmm` from the Writing
   template. `Templates/Bases/` keeps only `Research.base`. A new note copies its template's fields in that order and fills

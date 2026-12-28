@@ -33,7 +33,7 @@ Write each adopted decision directly in English in the skill's `references/user-
 ## Evaluate an instruction or skill change
 
 - Run A/B arms from clean isolated working directories with the candidate file loaded by explicit path; include an empty-baseline arm and a file-loaded probe, preflight the client's tool list, log every tool call (not only shell commands), give every arm equal repetitions, quote cost upfront, and add no unapproved arm outside a user-set budget.
-- Disable send-capable connectors (mail, Slack, calendar) and research recording for every arm, set `AGY_UNATTENDED=1` in Antigravity runs so the `gmail` CLI plugin hard-blocks outbound mutations, and paste the verbatim English identifier restriction from `thread-handoff`.
+- Disable send-capable connectors (mail, Slack, calendar) and research recording for every arm, set `AGY_UNATTENDED=1` in Antigravity runs so the `gmail` CLI plugin hard-blocks outbound mutations, and paste the verbatim English identifier restriction from the Privacy limit in `AGENTS.md`.
 - Factuality is a hard gate; spot-check pass and fail outputs of any automatic scorer before reporting counts or rates (until then the number is a draft). Keep arms under `inbox/<project>/arms/` with `codex-task-state`, and stop once the completion criterion is met.
 
 ## Instruction-source integrity
