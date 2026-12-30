@@ -78,6 +78,48 @@ class CheckFigureExportTests(unittest.TestCase):
             codes = {f["code"] for f in json.loads(out.read_text(encoding="utf-8"))["summary"]["findings"]}
             self.assertEqual(codes, {"min-text-pt", "svg-font-family", "svg-named-groups", "png-low-dpi", "spec-png-mismatch"})
 
+    def test_detects_marker_shaft_protrusion_backing_overlap_and_low_embedded_dpi(self) -> None:
+        import base64
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            bad_svg = d / "bad_arrows.svg"
+            good_svg = d / "good_arrows.svg"
+            lo_b64 = base64.b64encode(_make_png(80, 80)).decode("ascii")
+            hi_b64 = base64.b64encode(_make_png(900, 900)).decode("ascii")
+            bad_svg.write_text(
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                '<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="60mm" viewBox="0 0 252.283 170.079">'
+                '<defs><marker id="arr_bad" viewBox="0 0 8 6" refX="7.3" refY="3" markerWidth="4.4" markerHeight="3.4" orient="auto">'
+                '<path d="M 0.5 0.6 L 7.5 3 L 0.5 5.4 L 2.0 3 Z" fill="#18222d"/></marker></defs>'
+                '<g id="panel_a">'
+                '<text x="10" y="20" font-family="Arial" font-size="7">a</text>'
+                '<line x1="20" y1="40" x2="60" y2="40" stroke="#ffffff" stroke-width="2.2"/>'
+                '<line x1="20" y1="40" x2="60" y2="40" stroke="#18222d" stroke-width="1.0" marker-end="url(#arr_bad)"/>'
+                f'<image x="80" y="20" width="72" height="72" href="data:image/png;base64,{lo_b64}"/>'
+                "</g></svg>\n",
+                encoding="utf-8",
+            )
+            bad_codes = {f["code"] for f in cfe.check_svg(bad_svg, 6.0, True)["findings"]}
+            self.assertEqual(
+                bad_codes,
+                {"svg-marker-shaft-protrusion", "svg-arrow-backing-protrusion", "svg-embedded-image-low-dpi"},
+            )
+
+            good_svg.write_text(
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                '<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="60mm" viewBox="0 0 252.283 170.079">'
+                '<defs><marker id="arr_ok" viewBox="0 0 8 6" refX="2.3" refY="3" markerWidth="4.6" markerHeight="3.6" orient="auto">'
+                '<path d="M 0.5 0.5 L 7.5 3 L 0.5 5.5 L 2.1 3 Z" fill="#18222d"/></marker></defs>'
+                '<g id="panel_a">'
+                '<text x="10" y="20" font-family="Arial" font-size="7">a</text>'
+                '<line x1="20" y1="40" x2="55.5" y2="40" stroke="#ffffff" stroke-width="2.0"/>'
+                '<line x1="20" y1="40" x2="57.0" y2="40" stroke="#18222d" stroke-width="1.0" marker-end="url(#arr_ok)"/>'
+                f'<image x="80" y="20" width="72" height="72" href="data:image/png;base64,{hi_b64}"/>'
+                "</g></svg>\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(cfe.check_svg(good_svg, 6.0, True)["findings"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

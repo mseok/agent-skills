@@ -17,7 +17,7 @@ For any other venue, print `\the\textwidth` and `\the\columnwidth` from its temp
 ## Type
 
 - Labels 7 pt, secondary labels and tensor shapes 6 pt, panel names 7 to 8 pt; nothing under 6 pt. Measured: median word-box height 5 to 10 pt across the references (ViT 6.3, CLIP 6.0, Swin 7.6, SAM 7.3, MoCo 8.8, Flamingo 9.7), which bounds the font size from above. V. Deschaintre's SIGGRAPH guide gives the same ladder: 8 pt default, 7 pt sub-labels, nothing below 6 pt.
-- Arial by default. Use `data-font="serif"` when the paper is set in Times and the figure should match it (ViT, SAM and ControlNet do this); never mix both in one figure. Variables and equations are KaTeX math (`$z_\ell$`), so they match the manuscript.
+- Arial by default. Use `data-font="serif"` when the paper is set in Times and the figure should match it (ViT, SAM and ControlNet do this); never mix both in one figure. Variables and equations are KaTeX math (`$z_\ell$`), so they match the manuscript. In SVG text set in Arial, bold-italic Greek `χ` (`U+03C7`) loses its sub-baseline descender and mimics uppercase `X`, so keep italic `χ` at regular weight (`400`).
 - Count words. Measured: the cleanest references carry roughly 5 to 60 words (MAE 4, MoCo about 45, ViT and Swin about 50); 110 words (SD3) needed "best viewed zoomed in". `render.py` warns above 70.
 - Write labels as nouns the reader already knows from the text; avoid abbreviations that send them to the caption. Units, shapes and symbols beat adjectives.
 
@@ -29,7 +29,7 @@ For any other venue, print `\the\textwidth` and `\the\columnwidth` from its temp
 - Every colour answers "what does this colour mean?" with one of: module type, modality or data stream, trained versus frozen, ours versus prior, kept versus rejected, a quantity (with a colour bar). If the answer is "it looked nice", use gray. At most four roles besides gray; `render.py` warns above four.
 - Carry a colour through: a module's outputs take the module's colour (Genie, Perceiver IO), an identity keeps its colour from input to output (DETR's object queries, I-JEPA's target blocks).
 - Gray is the default for what is given, frozen or not the point. Red is for the one thing that is wrong, blocked or newly trained, not for a module type.
-- Look at the grayscale copy (`<stem>.gray.png`) of every version. The kit's tints of different hues have almost the same lightness by design: measured from the palette values in `figure.css` (OKLCH converted to sRGB, CIE L*), the box fills of the seven hues lie within 2.2 L* of each other and the two nearest differ by 0.1 L*, so roles told apart only by box tint become one gray in black-and-white print and for readers with colour-vision deficiency. Wires, chips and `.solid` fills span 21 L* across the hues (yellow lightest), which helps but is not a safe sole cue. When a distinction is part of the message (trained versus frozen, ours versus prior, kept versus rejected), add a second cue besides hue: an icon badge (`fig-icon` snowflake, flame, lock), an outline style (`.ghost`, `.strong`, `.faded`), a direct label, or a key entry with a shape. A key that is only a row of tinted swatches does not carry the roles by itself: the `architecture` example is readable in grayscale only because every box names its own type.
+- Look at the grayscale copy (`<stem>.gray.png`) of every version. The kit's tints of different hues have almost the same lightness by design: measured from the palette values in `figure.css` (OKLCH converted to sRGB, CIE L*), the box fills of the seven hues lie within 2.2 L* of each other and the two nearest differ by 0.1 L*, so roles told apart only by box tint become one gray in black-and-white print and for readers with colour-vision deficiency. Wires, chips and `.solid` fills span 21 L* across the hues (yellow lightest), which helps but is not a safe sole cue. When a distinction is part of the message (trained versus frozen, ours versus prior, kept versus rejected), add a second cue besides hue: an icon badge (`fig-icon` snowflake, flame, lock), an outline style (`.ghost`, `.strong`, `.faded`), a direct label, or a key entry with a shape. When hues encode modalities or component roles, mark frozen or pretrained status with a neutral dark-ink icon badge rather than overloading one role's hue, and list every active role hue in the key. A key that is only a row of tinted swatches does not carry the roles by itself: the `architecture` example is readable in grayscale only because every box names its own type.
 
 ## Treatments
 
@@ -60,13 +60,13 @@ Use the conventional object, and one object per meaning within a figure:
 | trained / frozen | flame / snowflake or lock icon, with a key |
 | prompt, transcript, code | monospace card (`.card`) |
 
-Box size can carry meaning (a heavy encoder larger than a light head, widths following resolution); otherwise boxes of one kind share one size.
+Box size can carry meaning (a heavy encoder larger than a light head, widths following resolution); otherwise boxes of one kind share one size. Keep diagrams flat by default; when a user explicitly asks for 3D stacked layer plates (such as ESMFold-style blocks), keep data representations visually distinct from neural layer stacks and use one consistent front-left perspective with opaque receding plates.
 
 ## Arrows
 
 - One style for information flow. A second style needs a meaning and a key: dashed for gradients or a loss, faint for an auxiliary or preprocessing step, a colour for one named path.
 - Straight or one bend (`hv`, `vh`). Two bends only for a skip or feedback connection that must go around a box (`u`) or to step between offset rows (`hvh`, `vhv`). Diagonals only in trees and graphs (`line`), curves only for a mapping that jumps over intermediate states or a loop.
-- Keep at least 8 pt of visible shaft; if an arrow has no room, the boxes are too close.
+- Keep at least 8 pt of visible shaft; if an arrow has no room, the boxes are too close. In standalone SVGs, draw each arrow as a single `<line>` or `<path>` with `<marker>` (never a separate rectangle plus triangle), anchor `refX` inside the arrowhead's back notch while retracting the shaft endpoint so the stroke never pokes through the tip cone, and shorten or omit any halo backing stroke before the head.
 - What flows goes on the arrow (a symbol or a tensor shape), what transforms goes in the box.
 - Two opposite arrows between the same boxes are a pair of straight wires with `shift`, each labelled.
 - An arrow leaves the middle of its source and meets the middle of its target, or a named position on a larger box. Line up the centres rather than letting an arrow leave a small box off-centre; `render.py` warns when a straight wire starts beside its element (`wire-detached`).
@@ -89,7 +89,7 @@ Box size can carry meaning (a heavy encoder larger than a light head, widths fol
 
 - Include the input and the output of the whole system, as examples a reader recognises (an image, a sentence, a sequence), and keep the same example in every stage.
 - Be specific where a reader will look for it: "LayerNorm", "cross-attention", "frozen ViT-L" instead of "normalisation", "fusion", "encoder", when the paper commits to them.
-- Precision reads as a claim. Draw four tokens with an ellipsis rather than exactly nine unless nine matters; do not draw layer counts, shapes or orderings the method does not have.
+- Precision reads as a claim. Draw four tokens with an ellipsis rather than exactly nine unless nine matters; do not draw layer counts, shapes or orderings the method does not have. Omit implementation-level buffer or padding sizes, nominal degree-of-freedom tallies, and auxiliary math symbols that the main text does not foreground, and verify every block against the actual codebase before borrowing motifs from a reference architecture.
 - The figure with its caption should stand without the text.
 - Draw the step the paper is about as what it does, not as one more named box: a small geometric picture (`.plane`), a before and after of the example, a matrix that changes. Put its rule under it as a hanging caption. One such picture per figure; the other steps stay plain boxes so that it stands out.
 

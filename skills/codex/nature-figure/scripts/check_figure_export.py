@@ -9,6 +9,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import math
 import pathlib
@@ -20,7 +21,93 @@ import sys
 import xml.etree.ElementTree as ET
 
 SVG_NS = "{http://www.w3.org/2000/svg}"
+XLINK_HREF = "{http://www.w3.org/1999/xlink}href"
 UNIT_TO_PT = {"pt": 1.0, "px": 72.0 / 96.0, "in": 72.0, "mm": 72.0 / 25.4, "cm": 72.0 / 2.54, "": 1.0}
+
+
+def _raster_dimensions_from_bytes(data: bytes) -> tuple[int, int] | None:
+    """Extract (width_px, height_px) from PNG or JPEG header bytes using stdlib only."""
+    if len(data) >= 24 and data[:8] == b"\x89PNG\r\n\x1a\n":
+        w_px, h_px = struct.unpack(">II", data[16:24])
+        return int(w_px), int(h_px)
+    if len(data) >= 4 and data[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(data):
+            if data[i] != 0xFF:
+                i += 1
+                continue
+            marker = data[i + 1]
+            while marker == 0xFF and i + 2 < len(data):
+                i += 1
+                marker = data[i + 1]
+            if marker in (0xD8, 0xD9) or (0xD0 <= marker <= 0xD7):
+                i += 2
+                continue
+            if i + 4 > len(data):
+                break
+            seg_len = struct.unpack(">H", data[i + 2:i + 4])[0]
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                if i + 9 <= len(data):
+                    h_px, w_px = struct.unpack(">HH", data[i + 5:i + 9])
+                    return int(w_px), int(h_px)
+                break
+            i += 2 + seg_len
+    return None
+
+
+def _marker_cone_bounds(marker_el: ET.Element) -> dict | None:
+    """Compute marker triangle bounding cone (x_back, x_tip, half_h) in marker coordinate units."""
+    xs: list[float] = []
+    ys: list[float] = []
+    for ch in marker_el.iter():
+        tag = ch.tag.replace(SVG_NS, "")
+        if tag == "path":
+            d = ch.attrib.get("d", "")
+            toks = re.findall(r"[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)", d)
+            cx, cy = 0.0, 0.0
+            cmd = ""
+            idx = 0
+            while idx < len(toks):
+                tk = toks[idx]
+                if tk.isalpha():
+                    cmd = tk
+                    idx += 1
+                    continue
+                if cmd in ("M", "L"):
+                    cx, cy = float(toks[idx]), float(toks[idx + 1])
+                    xs.append(cx); ys.append(cy); idx += 2
+                elif cmd in ("m", "l"):
+                    cx += float(toks[idx]); cy += float(toks[idx + 1])
+                    xs.append(cx); ys.append(cy); idx += 2
+                elif cmd == "H":
+                    cx = float(toks[idx]); xs.append(cx); ys.append(cy); idx += 1
+                elif cmd == "V":
+                    cy = float(toks[idx]); xs.append(cx); ys.append(cy); idx += 1
+                else:
+                    idx += 1
+        elif tag in ("polygon", "polyline"):
+            nums = [float(v) for v in re.findall(r"[-+]?(?:\d+\.?\d*|\.\d+)", ch.attrib.get("points", ""))]
+            xs.extend(nums[0::2])
+            ys.extend(nums[1::2])
+    if len(xs) < 3 or max(xs) <= min(xs) or max(ys) <= min(ys):
+        return None
+    vb_raw = marker_el.attrib.get("viewBox", "")
+    vb = [float(x) for x in re.split(r"[\s,]+", vb_raw.strip()) if x] if vb_raw else []
+    mw = float(re.sub(r"[a-zA-Z%]+$", "", marker_el.attrib.get("markerWidth", "3")) or 3.0)
+    mh = float(re.sub(r"[a-zA-Z%]+$", "", marker_el.attrib.get("markerHeight", "3")) or 3.0)
+    sx = (mw / vb[2]) if (len(vb) == 4 and vb[2] > 0) else 1.0
+    sy = (mh / vb[3]) if (len(vb) == 4 and vb[3] > 0) else 1.0
+    ref_x = float(re.sub(r"[a-zA-Z%]+$", "", marker_el.attrib.get("refX", "0")) or 0.0)
+    ref_y = float(re.sub(r"[a-zA-Z%]+$", "", marker_el.attrib.get("refY", str(0.5 * (min(ys) + max(ys))))) or 0.0)
+    units = marker_el.attrib.get("markerUnits", "strokeWidth")
+    half_h = max(abs(max(ys) - ref_y), abs(ref_y - min(ys))) * sy
+    return {
+        "x_back": min(xs) * sx,
+        "x_tip": max(xs) * sx,
+        "ref_x": ref_x * sx,
+        "half_h": half_h,
+        "units": units,
+    }
 
 
 def parse_length_pt(raw: str | None) -> tuple[float | None, str]:
@@ -93,19 +180,82 @@ def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool, font_
     measured_pts: list[tuple[float, str, str]] = []
     families: set[str] = set()
     named_groups: list[str] = []
+    embedded_dpis: list[tuple[float, str]] = []
+    markers: dict[str, dict] = {}
+    for m_el in root.iter(f"{SVG_NS}marker"):
+        mid = m_el.attrib.get("id", "")
+        cb = _marker_cone_bounds(m_el)
+        if mid and cb:
+            markers[mid] = cb
+    protruding_markers: dict[str, str] = {}
+    backing_overlaps: list[str] = []
 
-    def walk(el: ET.Element, cum_scale: float, inh_fs: float | None, inh_fam: str | None) -> None:
+    def _geom_sig(el: ET.Element) -> str | None:
+        tag = el.tag.replace(SVG_NS, "")
+        if tag == "line":
+            return f"line:{el.attrib.get('x1')},{el.attrib.get('y1')}->{el.attrib.get('x2')},{el.attrib.get('y2')}"
+        if tag == "path" and el.attrib.get("d"):
+            return f"path:{el.attrib.get('d')}"
+        return None
+
+    def walk(el: ET.Element, cum_scale: float, inh_fs: float | None, inh_fam: str | None, inh_sw: float, inh_cap: str) -> None:
         nonlocal text_nodes, tspan_nodes, use_glyphs
         s = cum_scale * transform_scale(el.attrib.get("transform"))
         st = style_map(el)
         fs = parse_font_size_user(st.get("font-size") or el.attrib.get("font-size")) or inh_fs
         fam = (st.get("font-family") or el.attrib.get("font-family") or inh_fam or "").strip("'\" ")
+        sw_raw = st.get("stroke-width") or el.attrib.get("stroke-width")
+        sw = parse_font_size_user(sw_raw) if sw_raw else inh_sw
+        if sw is None:
+            sw = inh_sw
+        cap = (st.get("stroke-linecap") or el.attrib.get("stroke-linecap") or inh_cap or "butt").strip()
+
+        me_raw = st.get("marker-end") or el.attrib.get("marker-end") or ""
+        stroke_col = (st.get("stroke") or el.attrib.get("stroke") or "").strip().lower()
+        is_white_halo = stroke_col in ("#fff", "#ffffff", "white")
+        m_ref = re.search(r"url\(#([^)]+)\)", me_raw)
+        if m_ref and m_ref.group(1) in markers and sw > 0 and not is_white_halo:
+            mid = m_ref.group(1)
+            mk = markers[mid]
+            scale_m = sw if mk["units"] != "userSpaceOnUse" else 1.0
+            x_back = mk["x_back"] * scale_m
+            x_tip = mk["x_tip"] * scale_m
+            x_end = mk["ref_x"] * scale_m + (0.5 * sw if cap in ("round", "square") else 0.0)
+            span = max(1e-6, x_tip - x_back)
+            cone_half_w = mk["half_h"] * scale_m * max(0.0, (x_tip - x_end) / span)
+            if x_end >= x_tip - 1e-4 or 0.5 * sw > cone_half_w + 0.04 * sw:
+                protruding_markers.setdefault(
+                    mid,
+                    f"marker #{mid} refX places stroke half-width ({0.5*sw:.2f}) outside arrowhead cone ({cone_half_w:.2f})",
+                )
+
         if el.tag == f"{SVG_NS}g":
             gid = el.attrib.get("id", "")
             if gid.startswith(("panel_", "label_", "legend_")):
                 named_groups.append(gid)
+        elif el.tag == f"{SVG_NS}image":
+            href = el.attrib.get(XLINK_HREF) or el.attrib.get("href") or ""
+            iw_u = parse_font_size_user(el.attrib.get("width"))
+            ih_u = parse_font_size_user(el.attrib.get("height"))
+            img_bytes: bytes | None = None
+            if href.startswith("data:image/") and ";base64," in href:
+                try:
+                    img_bytes = base64.b64decode(href.split(";base64,", 1)[1])
+                except Exception:
+                    img_bytes = None
+            elif href and not href.startswith(("http://", "https://", "data:")):
+                cand = (svg_path.parent / href).resolve()
+                if cand.is_file():
+                    img_bytes = cand.read_bytes()
+            dims = _raster_dimensions_from_bytes(img_bytes) if img_bytes else None
+            if dims and iw_u and ih_u and iw_u > 0 and ih_u > 0:
+                w_in = (iw_u * s * user_to_pt) / 72.0
+                h_in = (ih_u * s * user_to_pt) / 72.0
+                if w_in > 0 and h_in > 0:
+                    eff = min(dims[0] / w_in, dims[1] / h_in)
+                    embedded_dpis.append((round(eff, 1), el.attrib.get("id") or f"{dims[0]}x{dims[1]}"))
         elif el.tag == f"{SVG_NS}use":
-            href = el.attrib.get("{http://www.w3.org/1999/xlink}href") or el.attrib.get("href") or ""
+            href = el.attrib.get(XLINK_HREF) or el.attrib.get("href") or ""
             if "DejaVu" in href or "Arial" in href or href.startswith("#glyph"):
                 use_glyphs += 1
         elif el.tag in (f"{SVG_NS}text", f"{SVG_NS}tspan"):
@@ -119,10 +269,37 @@ def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool, font_
                 measured_pts.append((pt, el.tag.replace(SVG_NS, ""), txt[:32]))
                 if fam:
                     families.add(fam)
+        prev_sig: str | None = None
+        prev_has_marker = False
         for ch in el:
-            walk(ch, s, fs, fam)
+            sig = _geom_sig(ch)
+            ch_st = style_map(ch)
+            ch_me = ch_st.get("marker-end") or ch.attrib.get("marker-end") or ""
+            has_mk = "url(#" in ch_me
+            if sig and prev_sig == sig and has_mk and not prev_has_marker:
+                backing_overlaps.append(sig[:48])
+            prev_sig = sig
+            prev_has_marker = has_mk
+            walk(ch, s, fs, fam, sw, cap)
 
-    walk(root, 1.0, None, None)
+    walk(root, 1.0, None, None, 1.0, "butt")
+
+    for mid, msg in sorted(protruding_markers.items()):
+        findings.append({"level": "error", "code": "svg-marker-shaft-protrusion", "msg": msg})
+    if backing_overlaps:
+        findings.append({
+            "level": "error",
+            "code": "svg-arrow-backing-protrusion",
+            "msg": f"{len(backing_overlaps)} un-retracted backing stroke(s) share exact endpoint with a marker-end arrow ({backing_overlaps[0]})",
+        })
+    low_emb = [(dpi, label) for dpi, label in embedded_dpis if dpi <= 300.0]
+    if low_emb:
+        worst_dpi, worst_lbl = min(low_emb, key=lambda r: r[0])
+        findings.append({
+            "level": "error",
+            "code": "svg-embedded-image-low-dpi",
+            "msg": f"{len(low_emb)} embedded raster(s) at or below 300 dpi at placed size (min {worst_dpi:.1f} dpi on {worst_lbl})",
+        })
 
     if text_nodes == 0:
         findings.append({"level": "error", "code": "svg-outlined-text", "msg": f"0 live <text> elements found ({use_glyphs} glyph <use> refs); set svg.fonttype='none'"})
@@ -155,6 +332,7 @@ def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool, font_
         "distinct_pts": sorted({round(r[0], 2) for r in measured_pts}),
         "families": sorted(families),
         "named_groups": named_groups,
+        "embedded_image_min_dpi": min((r[0] for r in embedded_dpis), default=None),
         "findings": findings,
     }
 

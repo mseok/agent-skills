@@ -4,7 +4,7 @@ Use this when there is a result and a method but no picture yet. The drawing is 
 
 ## Procedure
 
-1. **Write the claim in one line**: "[our thing] does [what] by [how], where [the usual way] does [what instead]". Take it from the abstract and the last paragraph of the introduction, or ask the user for three sentences: the problem, the insight, the consequence. If the line will not come out, the paper's message is not settled yet; say so instead of drawing.
+1. **Survey the whole arc, then write the claim in one line**: Read the full argument across the Introduction's problem framing, Methods and live code/configs, headline Results, and any author notes before sketching, so the figure reflects the paper's actual motivation and current implementation rather than a narrow local example. Then write: "[our thing] does [what] by [how], where [the usual way] does [what instead]". If the line will not come out, the paper's message is not settled yet; say so instead of drawing.
 2. **Name the one contrast** the figure must make visible: prior versus ours, before versus after, naive versus insight, many steps versus one, separate versus unified, frozen versus trained, slow versus fast.
 3. **Take inventory**: actors (nouns that can be drawn: data objects, modules, agents), actions (verbs, which become arrows), quantities (anything with more or less, which becomes size, count, position or a colour scale), and the one concrete example that will run through the figure.
 4. **Pick three candidate patterns** from the catalogue below that differ in kind, not three variations of one.
@@ -12,6 +12,14 @@ Use this when there is a result and a method but no picture yet. The drawing is 
 6. **Show the user the thumbnails** and ask which sentence is the paper's. Their choice, in their words, goes into the figure folder's notes; then build the chosen one with the archetype it maps to.
 
 A concept is settled when the first sentence of the caption can be written and is the claim from step 1.
+
+## Multi-panel overviews (Fig. 1)
+
+When a figure spans multiple panels, jumping straight to high-effort rendering before panel roles are settled wastes iterations. Align at two lightweight levels first:
+
+1. **Panel division of labor (whole-figure skeleton).** Propose 2–3 distinct ways to divide the page into single-job panels (as a fast wireframe or compact option table). State for each panel **the single question it answers** (for example, pure problem definition, paradigm contrast, core representation or formulation, model/mechanism, or headline result) and **what stays out of it** (for example, keeping method branding and baseline comparisons out of a pure problem-definition panel, or keeping low-level implementation counts out of an overview) so panels neither duplicate a point nor blur roles.
+2. **Sub-panel visual idiom (when one panel's picture is non-obvious).** Once panel jobs are agreed, if a specific panel's physical or abstract relationship can be pictured in fundamentally different ways (or a draft fails the five-second test), compare 2–3 low-cost visual idioms for that panel alone (such as single-view overlay versus matched states versus cross-section cutaway, or static factor decomposition versus state trajectory/ensemble) before running expensive full-plate renders.
+3. **Venue restraint versus visual identity.** Consult published figures in the target venue to calibrate editorial density and restraint (short noun labels instead of explanatory sentences inside the figure; concrete examples or renders carrying visual richness instead of verbose text boxes). Never copy a closest-neighbor paper's signature visual motif to look in-genre; anchor the central graphic on what specifically distinguishes *this* work's prior, space, or mechanism.
 
 ## Pattern catalogue
 
