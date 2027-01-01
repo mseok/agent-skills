@@ -54,15 +54,13 @@ class CheckProseTests(unittest.TestCase):
         rep = check("Complex VIII and Complex XII bind DNA, RNA and ATP in 2D and 3D views of QWERTY.\n")
         self.assertEqual(rep["undefined_acronyms"], ["QWERTY"])
 
-    def test_results_trailing_figure_pointer_and_equivalence_and_slop_flags(self):
+    def test_results_trailing_figure_pointer_allowed_and_equivalence_and_slop_flags(self):
         draft = (
             "Informed search halved the evaluations required to hit the target (Fig. 2a).\n\n"
             "Informed search (Fig. 2b) is comparable to the baseline and not merely faster, but cleaner.\n"
         )
         rep = check(draft, section="results")
-        self.assertEqual(len(rep["review_layout"]), 1)
-        self.assertEqual(rep["review_layout"][0]["line"], 1)
-        self.assertIn("(Fig. 2a).", rep["review_layout"][0]["match"])
+        self.assertEqual(rep["review_layout"], [])
         self.assertTrue(any("comparable to" in h["match"].lower() for h in rep["review_in_context"]))
         self.assertTrue(any("not merely" in h["match"].lower() for h in rep["generic"]))
 

@@ -125,8 +125,8 @@
   {
    "id": "author-slot-header",
    "date": "2026-11-01",
-   "source": "references/builder-brief-message.md",
-   "quote": "Use a content heading for the presenter’s question panel and keep attribution in the citation line.",
+   "source": "references/research-theme.md",
+   "quote": "generate only a content header and 2–3 questions (never `\"발표자 생각\"`)",
    "defect": "a presenter-thoughts header in visible copy",
    "tool": "banned_copy_lint",
    "expect": "author-token",
@@ -173,7 +173,7 @@
    "quote": "Coloured quote bars and callout boxes",
    "defect": "a coloured quote bar or accent beside text",
    "tool": "manual",
-   "check": "No coloured bar, quote rail or callout accent beside text; compare with the taste sample."
+   "check": "No coloured bar, quote rail or callout accent beside text."
   },
   {
    "id": "arrow-end-unnatural",
@@ -196,20 +196,29 @@
   {
    "id": "white-box-behind-title",
    "date": "2026-11-02",
-   "source": "references/builder-notes-gpt.md",
-   "quote": "Place the cover title directly on the white stage without a box behind it.",
+   "source": "references/user-decisions.md",
+   "quote": "Place neither decorative quote bars nor a box behind the title.",
    "defect": "a white box behind the title",
    "tool": "manual",
-   "check": "No white box behind a title or a figure; run style_gap.py on GPT builds and read its white-area findings."
+   "check": "No white box behind a title or a figure."
   },
   {
    "id": "soft-bitmap",
    "date": "2026-11-02",
-   "source": "references/builder-notes-gpt.md",
-   "quote": "Place a bitmap crop at its native pixel width so its edges stay sharp.",
+   "source": "references/user-decisions.md",
+   "quote": "Check crop quality against native source pixels.",
    "defect": "a placed bitmap that looks soft",
    "tool": "manual",
-   "check": "Open every slide with a placed raster at full size; no raster is shown larger than its source pixels (style_gap data-native)."
+   "check": "Open every slide with a placed raster at full size; no raster is shown larger than its source pixels."
+  },
+  {
+   "id": "arrow-wrong-target",
+   "date": "2026-12-29",
+   "source": "references/qa.md",
+   "quote": "an arrow that leaves from empty space or points between two things",
+   "defect": "arrows start in empty space or point at the wrong item",
+   "tool": "manual",
+   "check": "Follow every arrow from start to head and name both ends; stage_check.py reports only unequal gaps on a carrying picture."
   }
  ]
 }

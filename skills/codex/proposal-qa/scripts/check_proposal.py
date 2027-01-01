@@ -9,16 +9,15 @@ anchor diffs and ZIP template-member changes.
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import posixpath
 import re
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
-from collections import Counter
 from pathlib import Path
 
-NUMBER_RE = re.compile(r"[0-9]+(?:[.,][0-9]+)*")
 DRAFT_MARKER_RE = re.compile(
     r"\b(?:TODO|TBD|XXX)\b|\(\?\)|\[(?:AUTHOR|CITE)(?::[^\]]*)?\]?|"
     r"확인\s*필요|작성\s*예정|기입\s*예정|추후\s*기입"
@@ -31,6 +30,18 @@ LAYOUT_MEMBERS = {
     "word/theme/theme1.xml",
     "Contents/header.xml",
 }
+
+
+def _load_check_anchors():
+    anchors_path = Path(__file__).resolve().parents[2] / "proposal-writing" / "scripts" / "check_anchors.py"
+    if not anchors_path.is_file():
+        raise FileNotFoundError(f"Sibling proposal-writing anchor checker not found at {anchors_path}")
+    spec = importlib.util.spec_from_file_location("proposal_writing_check_anchors", anchors_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load module spec from {anchors_path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _local_name(tag):
@@ -241,28 +252,17 @@ def check_proposal(candidate_path, source_path=None, protect_phrases=None):
         src_fmt, src_paragraphs, _, _ = extract_document(source_path)
         src_text = "\n".join(text for _, text in src_paragraphs)
 
-        before = Counter(NUMBER_RE.findall(src_text))
-        after = Counter(NUMBER_RE.findall(full_text))
-        num_diffs = []
-        for token in sorted(before.keys() | after.keys()):
-            if before[token] != after[token]:
-                num_diffs.append({"token": token, "source": before[token], "candidate": after[token]})
-                findings.append(_finding("WARN", "anchor_number_diff", candidate_path.name, token,
-                                         f"Numeric count changed for '{token}': {before[token]} -> {after[token]}."))
-
-        phrase_diffs = []
-        for phrase in dict.fromkeys(protect_phrases or []):
-            if not phrase.strip():
-                continue
-            old = src_text.count(phrase)
-            new = full_text.count(phrase)
-            if old == 0:
-                findings.append(_finding("FAIL", "protect_not_in_source", source_path.name, phrase,
-                                         f"Protected phrase '{phrase}' does not appear in source document."))
-            elif old != new:
-                phrase_diffs.append({"phrase": phrase, "source": old, "candidate": new})
-                findings.append(_finding("WARN", "anchor_phrase_diff", candidate_path.name, phrase,
-                                         f"Protected phrase count changed for '{phrase}': {old} -> {new}."))
+        anchors_mod = _load_check_anchors()
+        num_diffs, phrase_diffs, missing_phrases = anchors_mod.diff_anchors(src_text, full_text, protect_phrases)
+        for item in num_diffs:
+            findings.append(_finding("WARN", "anchor_number_diff", candidate_path.name, item["token"],
+                                     f"Numeric count changed for '{item['token']}': {item['source']} -> {item['candidate']}."))
+        for phrase in missing_phrases:
+            findings.append(_finding("FAIL", "protect_not_in_source", source_path.name, phrase,
+                                     f"Protected phrase '{phrase}' does not appear in source document."))
+        for item in phrase_diffs:
+            findings.append(_finding("WARN", "anchor_phrase_diff", candidate_path.name, item["phrase"],
+                                     f"Protected phrase count changed for '{item['phrase']}': {item['source']} -> {item['candidate']}."))
         anchor_summary = {"numeric_diffs": num_diffs, "protected_phrase_diffs": phrase_diffs}
 
         if fmt in ("docx", "hwpx") and src_fmt == fmt:

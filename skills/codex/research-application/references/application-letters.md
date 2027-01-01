@@ -21,5 +21,3 @@ Read the opening and closing together. Can the reader identify the job, the appl
 Check the addressee, title, unit, organization and any reference number against the notice. Use the search committee when no recipient is named and a salutation is appropriate. Search the final text for old target names and unresolved placeholders. Check each match in context because a past affiliation may be correct.
 
 Verify any requested start date, eligibility statement, referee details, enclosures and signature. Keep missing facts outside the submission text and flag any that block completion. Check the rendered page limit for a letter and the portal count for a field. Apply the package review in the main skill.
-
-The letter formats, evidence selection and submission checks draw on [Axect/skills, cover-letter](https://github.com/Axect/skills/blob/2fbe0c7221b84d8539688cfa0ecbe810b37d8495/cover-letter/SKILL.md).

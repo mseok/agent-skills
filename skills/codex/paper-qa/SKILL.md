@@ -1,6 +1,6 @@
 ---
 name: paper-qa
-description: Run an exhaustive pre-submission QA audit on a manuscript project (multi-file LaTeX, BibTeX, figures and compiled PDF) for either journal papers (Nature-family and general scientific journals) or ML conference submissions (NeurIPS, ICML, ICLR, CVPR). Combines deterministic project-wide static checks, batched parallel semantic rule review (at most 5 rules per pass), page-by-page PDF visual inspection, original figure checks and handoff to reference-verification, producing a read-only Ctrl+F searchable FAIL/WARN report. Not for drafting or revising prose (paper-writing), grant or R&D proposals (proposal-writing, proposal-qa), creating figures (nature-figure, concept-figure) or simulating editorial desk screening.
+description: Run an exhaustive pre-submission QA audit on a manuscript project (multi-file LaTeX, BibTeX, figures and compiled PDF) for either journal papers (Nature-family and general scientific journals) or ML conference submissions (NeurIPS, ICML, ICLR, CVPR). Combines deterministic project-wide static checks, focused semantic rule review (optionally sharded in parallel for large multi-file manuscripts), page-by-page PDF visual inspection, original figure checks and handoff to reference-verification, producing a read-only Ctrl+F searchable FAIL/WARN report. Not for drafting or revising prose (paper-writing), grant or R&D proposals (proposal-writing, proposal-qa), creating figures (nature-figure, concept-figure) or simulating editorial desk screening.
 ---
 
 # Pre-submission paper QA
@@ -12,7 +12,7 @@ Inspect a complete manuscript project right before submission and surface concre
 - **Read-only by default.** Never modify `.tex`, `.bib`, figure files or live Overleaf projects during QA. Deliver the report and apply fixes only after the author approves them (following `paper-writing/references/revision.md` for live manuscripts).
 - **Exhaustive, no sampling.** Check every included `.tex` file, every `.bib` entry, every figure and every compiled PDF page (including Appendix, Extended Data and Supplementary Information). Never report "top 3 issues" and skip the rest.
 - **Ctrl+F searchable locators.** Every `FAIL` and `WARN` must include an exact verbatim quote from the manuscript (`Search: "..."`) alongside file/page location. Line numbers alone are not sufficient because edits shift them.
-- **Batch semantic checks (at most 5 rules per pass).** Never ask a single LLM pass to audit dozens of rules at once; split semantic checks into focused batches of at most 5 rules and run them in parallel where subagents are available, writing each phase output to disk as it finishes.
+- **Focused semantic review (shard optionally on large manuscripts).** Cover all checklist dimensions in `references/journal-qa.md` or `references/ml-conference-qa.md`. A single focused pass is fine for standard papers; split into parallel thematic batches (e.g., captions/numbers, citations, claims, Appendix/SI) when auditing large multi-file manuscripts (> ~15 pages or > 10 `.tex` files).
 - **Never fabricate visual checks or inflate unsupplied scope.** If no compiled PDF or figure folder was supplied, or the input is a partial excerpt rather than a complete manuscript, do **not** report unsupplied sections (e.g., Abstract, Related Work, Conclusion) or unsupplied binary assets as `FAIL` or `WARN`. Record unsupplied inputs once under `NOT IN SCOPE / NOT RUN`.
 - **High-signal, deduplicated report.** List each defect once under Action Items (never repeat the same findings across separate Phase 2/Phase 3 sections). Omit generic checklist reminders unrelated to the supplied manuscript (for example, VLM failure cases on a non-VLM paper), arbitrary `PASS` totals, and process scaffolding.
 
@@ -54,16 +54,16 @@ This checks across the entire project:
 
 Save the output to `<scratch>/phase2_static.json` (or `.md`) before starting Phase 3.
 
-### Phase 3: Batched semantic rule review (<= 5 rules per pass)
+### Phase 3: Semantic rule review
 
-Read `references/journal-qa.md` or `references/ml-conference-qa.md` and split its semantic checks into batches of **at most 5 rules** (run in parallel subagents when available; never nest subagents):
+Read `references/journal-qa.md` or `references/ml-conference-qa.md` and audit all four semantic areas below. On standard manuscripts, run a single unified semantic pass; for large multi-file manuscripts (> ~15 pages or > 10 `.tex` files), optionally split these four areas into parallel subagent passes (never nest subagents):
 
-1. **Batch A (Captions & numerical sync)**: every figure/table caption is proofread to main-text standards; numbers, units and method names match between main text, tables, captions and Appendix/Extended Data/SI.
-2. **Batch B (Citation grammar & venue style)**: for `ml-conference`, verify every `\citet` vs. `\citep` usage and chronological multi-citation order; for `journal`, verify venue citation style (numbered superscripts vs. author-year) and main-text vs. Methods citation separation.
-3. **Batch C (Claims, scope & narrative alignment)**: Abstract, Introduction, Results and Conclusion/Discussion agree on claim strength and scope; Conclusion goes beyond paraphrasing the Abstract; no uncited consensus claims or overclaims; failure cases and grounded limitations match venue expectations.
-4. **Batch D (Appendix/SI & submission compliance)**: Appendix/SI sections have substantive prose (no bare figure/table dumps); required venue statements (or `--blind` anonymization and LLM-disclosure policy) are complete and consistent.
+1. **Captions & numerical sync**: every figure/table caption is proofread to main-text standards; numbers, units and method names match between main text, tables, captions and Appendix/Extended Data/SI.
+2. **Citation grammar & venue style**: for `ml-conference`, verify every `\citet` vs. `\citep` usage and chronological multi-citation order; for `journal`, verify venue citation style (numbered superscripts vs. author-year) and main-text vs. Methods citation separation.
+3. **Claims, scope & narrative alignment**: Abstract, Introduction, Results and Conclusion/Discussion agree on claim strength and scope; Conclusion goes beyond paraphrasing the Abstract; no uncited consensus claims or overclaims; failure cases and grounded limitations match venue expectations.
+4. **Appendix/SI & submission compliance**: Appendix/SI sections have substantive prose (no bare figure/table dumps); required venue statements (or `--blind` anonymization and LLM-disclosure policy) are complete and consistent.
 
-Write each batch's findings (`FAIL`/`WARN`/`PASS` with verbatim `Search: "..."` strings) to `<scratch>/phase3_<batch>.md`.
+Record findings (`FAIL`/`WARN` with verbatim `Search: "..."` strings).
 
 ### Phase 4: Compiled PDF page-by-page visual inspection & original figures
 
@@ -77,7 +77,7 @@ Record findings with page numbers and verbatim nearby search strings in `<scratc
 
 ### Phase 5: Reference verification gate
 
-Invoke the separate `reference-verification` skill (full mode by default; metadata-only only if explicitly requested) on the actual manuscript and `.bib` files (including supplied SI) to verify real existence, arXiv-to-published status, official metadata and claim support. Do not duplicate web bibliography lookups inside `paper-qa`. Record its status and unresolved findings in `<scratch>/phase5_refs.md`.
+Invoke the separate `reference-verification` skill (full mode by default; metadata-only only if explicitly requested) on the actual manuscript and `.bib` files (including supplied SI) to verify real existence, arXiv-to-published status, official metadata and claim support. **Avoid duplicate runs:** if `reference-verification` already cleared the exact current `.tex` and `.bib` hashes at the end of `paper-writing` with no intervening substantive or citation edits, cite that clearance (file hashes and unresolved items, if any) instead of re-running a duplicate full audit. Do not duplicate web bibliography lookups inside `paper-qa`.
 
 ### Phase 6: Merge into `PAPER_QA_REPORT.md`
 

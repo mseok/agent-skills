@@ -16,7 +16,7 @@ def valid_basis():
     return {
         "factor_of_interest": "problem identity disclosure (Informed vs Blind LLM)",
         "population_and_splits": "SVM 30 units (10 datasets x 3 seeds); PID 30 units (6 plants x 5 seeds)",
-        "checkpoints": "claude-sonnet-5-5, fixed prompt v1",
+        "checkpoints": "gpt-6.3-astra, fixed prompt v1",
         "evaluator_and_version": "poc_summary.py @ commit 713894f",
         "budget_and_seeds": "15 evaluations, shared 3-point Sobol init per seed",
         "selection_rule": "confidence-selected (best observed on validation; tie-break seed then step)",
@@ -116,6 +116,15 @@ class CheckComparisonReceiptTests(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
             self.assertEqual(json.loads(proc.stdout)["status"], "ok")
+
+    def test_full_recomputation_relaxes_spot_checks_requirement(self):
+        rec = {
+            "basis": valid_basis(),
+            "cohorts": {"pid": {"planned_n": 30, "observed_n": 30}},
+            "panels": [],
+            "full_recomputation": {"checker": "check_results.py", "spec_sha256": "a" * 64},
+        }
+        self.assertEqual(check_receipt(rec), [])
 
 
 if __name__ == "__main__":

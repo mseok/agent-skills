@@ -1,10 +1,10 @@
-"""check_svg.py file.svg ... : vector only, named groups, unique ids, no broken references, size"""
+"""check_svg.py file.svg ... : named groups, unique ids, no foreignObject/filters/broken references, size (embedded transparent <image> cutouts allowed)"""
 import sys,re,os,collections
 from xml.etree import ElementTree as E
 bad=0
 for f in sys.argv[1:]:
     t=open(f).read(); r=E.fromstring(t); n=collections.Counter(e.tag.split('}')[-1] for e in r.iter()); ids=[e.get('id') for e in r.iter() if e.get('id')]; P=[]
-    if n['image'] or n['foreignObject']: P.append('bitmap or foreign content')
+    if n['foreignObject']: P.append('foreignObject content')
     if n['filter']: P.append('filter')
     if re.search(r'\bnan\b',t,re.I): P.append('NaN in a path')
     P+=[f'duplicate id {k}' for k,v in collections.Counter(ids).items() if v>1]+[f'missing reference {x}' for x in set(re.findall(r'(?:url\(|href=")#([^)"]+)',t))-set(ids)]

@@ -25,23 +25,11 @@ Read the supplied reference at thumbnail and working size. Identify the dominant
 
 ## Review art independently
 
-Before reading a caption, compare anonymous versions at matched size. Record which image draws the eye, where it lands, and the visible cause. A tie is valid. Then compare each against the chosen reference. Inspect a matched crop, the whole frame, grayscale, and enlarged edges. State whether the reader knew the order. Use a second reader when available. User taste takes priority in a close call.
-
-Use `python3 scripts/illustration_score.py --art > art.json` and `python3 scripts/illustration_score.py --art art.json --ledger art.jsonl`. Same review fields and 0–4 anchors as [paired review](illustration.md), with these independent questions. Grade 4 for comparable appeal or better, 3 for a small visible shortfall, 2 for a substantial weakness, 1 for a generic substitute, 0 for a broken feature.
-
-| Key | Weight | Question |
-|---|---:|---|
-| composition | 20 | Is the distribution of mass and negative space pleasing before the text is read? |
-| character | 20 | Do contour, proportion and distinctive small forms give the subject its own identity? |
-| palette | 20 | Do the broad colors, values and accents form a coherent whole? |
-| layers | 20 | Do contacts, overlaps and edge treatments convey a believable or intentionally flat spatial order? |
-| rhythm | 20 | Do repetition, variation, detail and rest reward a closer look without visual noise? |
-
-Use one located observation per grade. Do not average the art and communication indices. Resolve faulty contacts, misleading content or illegibility before ranking. Prefer a more beautiful revision when the evidence and reading survive. If visual preference and ratings disagree, record why before changing the weights. Neither the weights nor the example style are user-approved constants.
+Before reading a caption, inspect the figure at print size and thumbnail size: check composition (mass and negative space), silhouette character, palette coherence, spatial layering/occlusion, and rhythm without visual noise. Inspect a matched crop, the whole frame, grayscale, and enlarged edges. Resolve faulty contacts, misleading content or illegibility before visual polish. User taste takes priority in a close call.
 
 ## Save and verify
 
-Keep named groups, editable paths and live text. Check references after combining SVGs. Test a representative edit in a copy and render again to confirm the intended components change together. If using the svg-3d-design skill, apply its SVG construction and export checks at the planned dimensions. Compare the final rasterized SVG and publication rendering visually. Record renderer differences, sizes and limitations separately from aesthetics.
+Keep named groups, editable paths and live text. Check references after combining SVGs. Compare the final rasterized SVG and publication rendering visually (via T3 Code `html_preview` or rendered PNGs). Record renderer differences, sizes and limitations separately from aesthetics.
 
 ## Testing from content only
 
@@ -58,9 +46,3 @@ For a family of related scenes, inspect the defining connections at the same zoo
 At thumbnail size, choose the weakest illustrated area, then try a different construction there. Merely polishing existing marks often preserves the first draft's weakness. For crowded junctions, separate the anchors in local coordinates or reuse a magnified detail. For uniformly thin scenes, let a cross-section or cutaway expose the supporting structure. For a temporal narrative, make earlier and later states recognizable as the same subject and align relevant evidence to a common timeline. In human workflows give actors recognizable actions and connect decisions to consequences. For a set of alternatives let the baseline stay visible and distinguish partial support from absence. Apply only the strategy relevant to the claim.
 
 Test scale discipline. Use an explicit schematic qualification when proportions or poses could be mistaken for data. Keep estimated geometry away from measured axes. In a matched scene check the direction of the contact and which element receives it. Follow every leader to a single object and keep it out of other labels. For overlapping series, use distinguishable marks and label the quantity and the unit close to the plotted region. Stop adding visual details when they compete with the evidence.
-
-### Paired regeneration benchmark
-
-Freeze the target before the first comparison. Use separate reader forms from `python3 scripts/illustration_score.py --art` and `python3 scripts/illustration_score.py --science`. For science-v1 compare the conclusion and direction of effect, coverage of the requested panels, identity and geometry of the participants, quantities with units and denominators, and provenance with uncertainty. Rate each 0 (missing or contradicted), 1 (token mention), 2 (material simplification), 3 (local shortfall) or 4 (equivalent). Each step counts five points. Inspect the whole source even when the prompt omitted an important fact. Log any discrepancies between the text and the visual. A falsely implied mechanism, fabricated observation or unresolved critical ambiguity blocks acceptance. Record failed drafts too. For a target of 95 require both axes to reach it on each figure. Report the pass count alongside means. Do not adjust weights after seeing results. Keep one unchanged prompt test and a fresh subject for transfer testing before claiming generalization.
-
-When whole-plate finish is in question, use the [plate design review](plate-design.md) separately from art-v1. Inspect the unmodified baseline, a color-only proof and a reflowed proof at matched width. Keep a content-only forward test distinct from any subsequent art direction by a reader who saw the reference. Never present reader-edited results as a blind test of the skill.

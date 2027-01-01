@@ -22,6 +22,7 @@ This is the layout for a talk whose user chose the moving camera (`SKILL.md`, St
    - Cover the titles. Does a stranger say the message from the change alone?
    - Does the change show **what** happened, or only when or where? On a calendar, a timeline, a map or a list of parts, "this mark lights up" says when or where. Such a picture carries a talk whose message is time or place, and no other. A slide that has to open a framed card over the picture to say its message is a plain slide.
    - Can everything on it be the actual object (the cell, the layer, the sample, the month)? A device that only puts real objects in order (a row of blocks, an axis, a stream) is fine. A metaphor that needs explaining (a bridge, a mountain, a puzzle) is not.
+   - Take each object away in thought. What does the listener no longer learn? An object with no answer goes: an emblem of the field, something left over from another deck, a thing that only fills the place. The same holds for depth: draw in three dimensions when the third one says something (inside and outside, in front of and behind), not to dress up a flat list or chart.
    - Does every number have a place, on the thing it was measured on?
    - Does it claim anything the evidence does not: a size, an order, a cause, an equality?
    - Do all stops fit in one drawing, within about twenty times zoom?
@@ -77,12 +78,13 @@ kit/stage_run.sh src/build.py                       # talk.html (one file), slid
 kit/stage_shot.sh . talk                            # out/talk-1.png …; add stops: 1.5 is the middle of the move from 1 to 2, 1.2 the words leaving, 1.85 the new ones arriving
 uv run --no-project --with pillow,numpy python kit/stage_check.py . talk
 uv run --no-project --with playwright python <skill>/scripts/stage_smooth.py . talk    # work per frame of every move; no move may be SLOW
+uv run --no-project --with playwright,pillow,numpy python <skill>/scripts/check_window.py talk.html    # the whole stage in a laptop, a 4:3 and a wide window
 kit/stage_pdf.sh . talk                             # one vector page per slide
 ```
 
 API: the docstring of `scripts/stage.py`. Slow drawings go into separate scripts that write into `art/`, so that several can run at once and the build stays fast. `check_deck.py` and `check_layout.py` measure the other layouts and are not used here; `stage_check.py` takes their place. Fact check, copy lint by eye, PDF, publishing and archiving stay as in `SKILL.md`.
 
-Look at every slide at full size and at the middle of every move. As a stranger: what do I see first, what happened since the last slide, what is the point? If the answer is not the message within three seconds, change the picture, not the caption. Then as a specialist for what is wrong, and as a designer for what is empty, crowded, small or generic. Redraw the weakest slide completely at least once. At least three rounds. Open the page once in a window that is not 16:9 and press the keys, once with movement and once after `M`.
+Look at every slide at full size and at the middle of every move. As a stranger: what do I see first, what happened since the last slide, what is the point? If the answer is not the message within three seconds, change the picture, not the caption. Then as a specialist for what is wrong, and as a designer for what is empty, crowded, small or generic. Redraw the weakest slide completely at least once. At least three rounds. Press the keys once with movement and once after `M`. The checks measure whether a slide is clean, not whether the picture says the message: a deck with zero errors can still be the wrong picture.
 
 ## Accepted sample and limits
 

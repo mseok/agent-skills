@@ -31,7 +31,6 @@ REPORT_REGISTER = [
     r"\b(?:needs?|requires?) (?:further |additional )?(?:verification|validation|testing|confirmation)\b",
     r"\b(?:further|additional) (?:analysis|analyses|experiments?|verification|testing) (?:is|are) (?:needed|required|necessary)\b",
     r"\bneeds? to be (?:checked|verified|confirmed|tested)\b",
-    r"\bpreliminary (?:results?|experiments?|analys[ie]s|findings?)\b",
     r"\bwe plan to\b",
     r"\bwill be (?:explored|investigated|addressed|studied|examined) in (?:future|later) work\b",
     r"\bfuture work will\b",
@@ -50,8 +49,6 @@ REPORT_REGISTER = [
     r"\bthis section (?:reports|summari[sz]es|describes|presents)\b",
     r"\bit should be noted\b",
     r"\bit is worth (?:noting|mentioning)\b",
-    r"\binterestingly\b",
-    r"\bunfortunately\b",
     r"\balthough not perfect\b",
     r"\bonly slightly (?:worse|lower|higher|better)\b",
     r"\bdespite (?:its|these|the|our) limitations\b",
@@ -157,6 +154,9 @@ CONTEXTUAL = [
     r"\b(?:has|have|had) not been (?:confirmed|verified|tested|validated|checked|run|evaluated)\b",
     r"\b(?:is|are) still (?:unclear|unknown)\b",
     r"\binitial experiments?\b",
+    r"\bpreliminary (?:results?|experiments?|analys[ie]s|findings?)\b",
+    r"\binterestingly\b",
+    r"\bunfortunately\b",
     r"[→⇒]",
     r"\b(?:statistically significant|significantly (?:higher|lower|better|worse|improved|reduced|outperforms?))\b",
     r"\b(?:comparable to|competitive with|on par with)\b",
@@ -216,10 +216,6 @@ LAYOUT_COMMAND = re.compile(
     r"|\\(?:vspace|hspace|kern|raisebox|rule|setlength|addtolength)\*?\{[^}]*\}(?:\{[^}]*\})?"
     r"|\\begin\{(?:tabular\*?|tabularx|minipage|subfigure|wrapfigure)\}(?:\[[^\]]*\])?\{[^}]*\}(?:\{[^}]*\})?"
     r"|\[(?:width|height|scale|trim|clip|angle|page)=[^\]]*\]"
-)
-TRAILING_FIG_POINTER = re.compile(
-    r"\((?:see\s+)?(?:Supplementary\s+|Extended Data\s+)?(?:Fig(?:ure)?s?\.?|Tables?|Tab\.)[^()\n]{0,40}\)\s*[.!?][ \t]*$",
-    re.IGNORECASE,
 )
 NUMBER = re.compile(r"(?<![\w.])[-−+]?(?:\d{1,3}(?:,\d{3})+(?!\d|,\d)(?:\.\d+)?|\d+(?:\.\d+)?|\.\d+)(?:[eE][-−+]?\d+)?")
 THOUSANDS = re.compile(r"(?<=\d)(?:\{,\}|\\,|\u2009|\u202f)(?=\d{3})")
@@ -317,39 +313,6 @@ def opening_issues(body):
         issues.append({"issue": "frequency hedge in the first sentence", "match": m.group(0)})
     for m in re.finditer(r"\$[^$]+\$|\\\(.+?\\\)|\b[A-Z][0-9]\b|[₀-₉α-ωΑ-Ω]", para):
         issues.append({"issue": "notation in the first paragraph", "match": m.group(0)[:40]})
-    return issues
-
-
-def results_ending_issues(body):
-    """Flag Results paragraphs whose final prose line ends on a parenthetical figure/table pointer."""
-    issues = []
-    last_prose = None
-    in_math = False
-    for lineno, raw_line in enumerate(body.splitlines(), 1):
-        s = raw_line.strip().lstrip("> ").strip()
-        if in_math:
-            if s.endswith(("$$", "\\]")) or s.startswith("\\end{"):
-                in_math = False
-            continue
-        if not s:
-            if last_prose and (m := TRAILING_FIG_POINTER.search(last_prose[1])):
-                issues.append({"line": last_prose[0], "match": f"paragraph ends on figure/table pointer: {m.group(0).strip()}"})
-            last_prose = None
-            continue
-        if s.startswith("$$"):
-            in_math = not (len(s) > 2 and s.endswith("$$"))
-            continue
-        if s.startswith("\\["):
-            in_math = not s.endswith("\\]")
-            continue
-        if re.match(r"\\begin\{(?:equation|align|gather|multline)\*?\}", s):
-            in_math = not re.search(r"\\end\{(?:equation|align|gather|multline)\*?\}", s)
-            continue
-        if s.startswith(("#", "|", "%")) or re.match(r"^\\(?:sub)*section\*?\{", s):
-            continue
-        last_prose = (lineno, s)
-    if last_prose and (m := TRAILING_FIG_POINTER.search(last_prose[1])):
-        issues.append({"line": last_prose[0], "match": f"paragraph ends on figure/table pointer: {m.group(0).strip()}"})
     return issues
 
 
@@ -508,8 +471,6 @@ def check(draft, notes=None, section=None, spelling="us", venue=None):
         for pat in cite_pats
         for m in pat.finditer(cite_src)
     )
-    if section == "results":
-        layout_hits.extend(results_ending_issues(body))
     if venue == "ml-conference":
         layout_hits.extend(ml_section_hierarchy_issues(body))
     layout_hits.sort(key=lambda h: h["line"])

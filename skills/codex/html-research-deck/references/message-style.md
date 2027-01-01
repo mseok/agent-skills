@@ -1,6 +1,6 @@
 # Copy for a Korean research seminar
 
-Write the visible copy and speaker notes in Korean. A listener should be able to state the finding from the title and figure, and remember its significance from the closing line. Use `rubric-message.md` to score the copy and `rubric.md` to check that the design still works.
+Write the visible copy and speaker notes in Korean. A listener should be able to state the finding from the title and figure, and remember its significance from the closing line.
 
 The public style reference is Yuanqi Du’s *A New Era of Molecular Simulation via Neural Samplers*. Its brief titles, sparse comparisons and figure captions illustrate how a research talk can carry an argument. Adapt the register to a third-person seminar when presenting another group's work.
 
@@ -31,4 +31,4 @@ The public style reference is Yuanqi Du’s *A New Era of Molecular Simulation v
 
 ## Revise within the approved storyline
 
-Preserve the slide count and the approved IDs, roles and evidence. Titles, messages, closing lines and transitions can change in a copy revision. Save the revised snapshot in `work/storyline.json` for user review. Keep numerical claims within the printed paper and add no new values when revising copy. Figure construction, grid and font sizes follow `design-system.md` and `rubric.md`.
+Preserve the slide count and the approved IDs, roles and evidence. Titles, messages, closing lines and transitions can change in a copy revision. Save the revised snapshot in `work/storyline.json` for user review. Keep numerical claims within the printed paper and add no new values when revising copy. Figure construction, grid and font sizes follow `design-system.md`.

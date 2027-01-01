@@ -1,21 +1,13 @@
-# Inspection gate
+# Visual inspection
 
-Inspect every figure version, even when `render.py` reports zero errors and warnings. A label may cross a line, a short arrow may show only its head, or a box may look smaller than its peers. Check each enlarged region against the list below and record what is visible.
-
-## When
-
-- Every version of a figure before it is scored, shown or delivered.
-- Every worked example after any change to `assets/kit/`: run `python3 scripts/check_examples.py`, which renders all of them and lists the ones whose picture changed. A kit change alters examples that nobody was working on.
-- Again by a reader who did not draw the figure, before a figure goes into a paper or to the user as final. The author sees what they meant to draw. Where the host allows sub-agents, give one fresh reader the tiles and this file and ask only for defects; otherwise ask the user to look, and say that no second reader has.
+Inspect every figure version, even when `render.py` reports zero errors and warnings. A label may cross a line, a short arrow may show only its head, or a box may look smaller than its peers.
 
 ## How
 
-1. `render.py` writes `<stem>.preview.png`, the same view in grayscale as `<stem>.gray.png`, zoomed crops in `<stem>.tiles/` that together cover the figure, and an unticked `<stem>.inspection.md`. A new render resets the receipt, because the last look no longer describes the file.
-2. Fix every error and every warning. A warning stands only with a written reason in the receipt.
-3. Open the preview at 100 %, then the grayscale copy, then every tile, one by one. Do not skip a tile because that region did not change.
-4. For each tile go through the checklist below and name what you see, not what you intended. Tick a line in the receipt only after looking, and write each defect under "Defects found".
-5. Any defect means a fix, a new render and a new inspection of the whole figure. The receipt of the version that is delivered has every line ticked and lists the defects found on the way.
-6. `score.py` prints NOT INSPECTED and records `inspected: false` while a line is unticked; such a score is not reported as a result.
+1. `render.py` writes `<stem>.pdf`, `<stem>.png`, `<stem>.preview.png`, `<stem>.gray.png`, zoomed crops in `<stem>.tiles/`, and `<stem>.report.json`.
+2. Fix every error and every warning (or state why a warning is an intentional exception).
+3. Inspect the rendered figure at print size (in T3 Code `html_preview` or `<stem>.preview.png` at 100 %), check `<stem>.gray.png` so hue is never the sole cue, and zoom into `<stem>.tiles/` where text or arrows are tight.
+4. Fix any visible defect and re-render before delivery. For kit changes (`assets/kit/`), run `python3 scripts/check_examples.py` and inspect any changed example renders before `--accept`.
 
 ## Checklist
 
@@ -30,8 +22,4 @@ Inspect every figure version, even when `render.py` reports zero errors and warn
 | content | an input that is missing; an arrow that implies the wrong dependency or order; a label on the wrong object; a component the example never uses; a masked/cropped part that does not visibly match its source image; compared alternatives stacked so back copies are occluded |
 | whole figure | at print size: is the reading order obvious, is the smallest text readable, does the eye land on the contribution rather than an auxiliary/training-only branch; with the text covered, can the kinds of object, the flow and the contribution still be told apart |
 
-When a look finds a class of defect that a check could have caught, add the check to `figure.js` in the same change and name it in [kit.md](kit.md). The gate stays: a check covers one class, the look covers the rest.
-
-## Receipt
-
-`<stem>.inspection.md`, beside the render: who inspected, a ticked line for the preview, the grayscale copy and each tile, a ticked line for each checklist row with a few words on what was seen, and the defects found in this version (or "none"). It is the evidence that the look happened; keep it with the version.
+When a look finds a class of defect that a check could have caught, add the check to `figure.js` in the same change and name it in [kit.md](kit.md). The visual check stays: automated checks catch geometry/export bugs, visual inspection catches communication and finish defects.

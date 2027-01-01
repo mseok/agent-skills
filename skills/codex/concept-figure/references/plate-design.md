@@ -35,13 +35,7 @@ Before filling a void, check whether the draft omitted a relevant image, observa
 
 ## Inspect a draft
 
-Compare whole images at equal width, then inspect matched local crops and grayscale. Look for a single reading order, quiet typography, localized accents, well-supported objects, and economical use of space. Retain anatomical contours and functional differences as the palette recedes. Check label bounds and inspect plotted marks, contacts and uncertainty after every layout change. Compare the white and light-field area, chromatic ink and text load against a task-matched target. Large differences flag places to inspect. Do not meet a pixel quota by tinting unrelated surfaces or deleting meaningful colors.
-
-### Check the whole surface
-
-Compare cropped, caption-free proofs with `uv run --with pillow --with numpy python scripts/plate_profile.py reference.png candidate.png`. At the same width compare the area near white (mean RGB above 250), light tints (222–250, excluding 222), and strong color (channel spread at least 48). The percentage of dark pixels (mean below 160) with a channel spread of at least 20 can reveal a colored text default. Quiet cells have less than 24 levels of local brightness range in a grid 32 cells across. Check both white area and quiet cells. A tinted void is still a void. Photos, false color, compression and the source medium can change all these numbers. They cannot measure beauty. Follow up on each substantial discrepancy by inspecting where it occurs.
-
-For a design-only review to single-point resolution, use five equal 20-point judgments. Evaluate composition and use of space, ground and attachment, localization of color and value, type and reading order, and subject-specific contour and finish. Compare against the matched reference before scoring. Use 20 for parity or better, 19 for one minute difference on close inspection, 18 for a visible local loss at normal size, 16 for a repeated weakness and 12 or less for a failure of reading order. Name the location and main cost of each deduction. Never double-count one flaw. Keep the older art-v1 results separate. State whether this was a self-review and keep the original evidence and prompt fixed.
+Compare whole images at equal width, then inspect matched local crops and grayscale (using T3 Code `html_preview` or rendered PNGs). Look for a single reading order, quiet typography, localized accents, well-supported objects, and economical use of space. Retain anatomical contours and functional differences as the palette recedes. Check label bounds and inspect plotted marks, contacts and uncertainty after every layout change.
 
 ### Correct the most expensive misreadings
 

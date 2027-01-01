@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""scene_kit.py — the drawing kit of the accepted Claude Opus 5.5 decks, importable from any deck's work/build.py.
+"""scene_kit.py — drawing helpers for the research-theme HTML deck, importable from any deck's work/build.py.
 
     import sys; sys.path.insert(0, '<skill>/scripts')
     from scene_kit import *
@@ -7,8 +7,7 @@
     ...
     write_deck([cover(...), slide(...), ...])
 
-scripts/kit_gallery.py is the worked example: thirteen slides with toy content, rendered in assets/kit-gallery/. Copy a slide's code from there,
-keep its sizes and positions, and change the content. Scene coordinates are local to the panel's <svg> (panel x, y + 20); fx() and tex() take the
+Scene coordinates are local to the panel's <svg> (panel x, y + 20); fx() and tex() take the
 same coordinates and add the padding themselves.
 
     cover()            title slide: the title sits on the stage, never in a white box; optional figure panel on the right

@@ -67,7 +67,7 @@ class CheckFigureExportTests(unittest.TestCase):
                 '<?xml version="1.0" encoding="utf-8"?>\n'
                 '<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="60mm" viewBox="0 0 252.283 170.079">'
                 '<text x="10" y="20" style="font-family: DejaVu Sans; font-size: 7.5px">log'
-                '<tspan style="font-size: 5.25px">\u221210</tspan></text>'
+                '<tspan style="font-size: 4.5px">\u221210</tspan></text>'
                 "</svg>\n",
                 encoding="utf-8",
             )
@@ -77,6 +77,23 @@ class CheckFigureExportTests(unittest.TestCase):
             self.assertEqual(rc, 1)
             codes = {f["code"] for f in json.loads(out.read_text(encoding="utf-8"))["summary"]["findings"]}
             self.assertEqual(codes, {"min-text-pt", "svg-font-family", "svg-named-groups", "png-low-dpi", "spec-png-mismatch"})
+
+    def test_five_to_six_pt_warns_without_hard_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            d = pathlib.Path(tmp)
+            svg = d / "nature_55pt.svg"
+            out = d / "report.json"
+            svg.write_text(
+                '<?xml version="1.0" encoding="utf-8"?>\n'
+                '<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="60mm" viewBox="0 0 252.283 170.079">'
+                '<g id="panel_a"><text x="10" y="20" style="font-family: Arial; font-size: 5.5pt">5.5 pt tick</text></g>'
+                "</svg>\n",
+                encoding="utf-8",
+            )
+            rc = cfe.main(["--svg", str(svg), "--require-groups", "--json", str(out)])
+            self.assertEqual(rc, 0)
+            findings = json.loads(out.read_text(encoding="utf-8"))["summary"]["findings"]
+            self.assertEqual([(f["level"], f["code"]) for f in findings], [("warn", "min-text-pt-warn")])
 
     def test_detects_marker_shaft_protrusion_backing_overlap_and_low_embedded_dpi(self) -> None:
         import base64

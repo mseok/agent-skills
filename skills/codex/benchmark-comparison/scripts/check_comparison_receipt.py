@@ -82,9 +82,15 @@ def check_receipt(receipt, manifest_ids=None):
             if src_kind in PROVISIONAL_SOURCES and not panel.get("provisional"):
                 errors.append(f"panel.{pid}/{row.get('comparator')}: {src_kind} numbers require provisional=true")
 
+    full_recomp = receipt.get("full_recomputation")
+    has_full_recomp = bool(
+        (isinstance(full_recomp, dict) and (full_recomp.get("spec_sha256") or full_recomp.get("checker")))
+        or (isinstance(full_recomp, bool) and full_recomp)
+        or receipt.get("spec_sha256")
+    )
     spots = receipt.get("spot_checks") or []
-    if len(spots) < 2:
-        errors.append(f"spot_checks: need >= 2 raw-output entity checks (got {len(spots)})")
+    if not has_full_recomp and len(spots) < 2:
+        errors.append(f"spot_checks: need >= 2 raw-output entity checks when full_recomputation is absent (got {len(spots)})")
     for idx, sc in enumerate(spots, 1):
         tol = float(sc.get("tolerance", 1e-6))
         if not sc.get("entity_id") or not sc.get("raw_path"):

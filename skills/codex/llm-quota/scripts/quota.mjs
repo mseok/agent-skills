@@ -4,8 +4,6 @@ import { realpathSync } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { pathToFileURL } from 'node:url';
 import { readGeminiQuota } from './gemini-acp.mjs';
-import { readClaudeApiUsage } from './claude-api-usage.mjs';
-import { withObservedClaude, withTokenAge } from './claude-observed.mjs';
 
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const percentage = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
@@ -44,57 +42,23 @@ export function normalizeCodex(result) {
   });
 }
 
-export function normalizeClaude(result) {
-  if (!object(result) || result.rate_limits_available !== true || !object(result.rate_limits)) return [];
-  const limits = result.rate_limits;
-  const windows = Object.entries(limits).flatMap(([id, raw]) => {
-    if (id !== 'five_hour' && id !== 'seven_day' && !id.startsWith('seven_day_')) return [];
-    if (!object(raw) || !('utilization' in raw)) return [];
-    return [windowValue({
-      id, bucket: 'claude', scope: id === 'five_hour' || id === 'seven_day' ? 'account' : id.slice(10),
-      minutes: id === 'five_hour' ? 300 : 10080, used: raw.utilization, reset: raw.resets_at,
-    })];
-  });
-  if (Array.isArray(limits.model_scoped)) {
-    limits.model_scoped.forEach((raw, index) => {
-      if (!object(raw) || typeof raw.display_name !== 'string') return;
-      windows.push(windowValue({
-        id: `model_scoped_${index}`, bucket: 'claude', scope: raw.display_name,
-        minutes: 10080, used: raw.utilization, reset: raw.resets_at,
-      }));
+export function readQuota(provider, { spawnChild = spawn, timeoutMs = 25_000, gemini = {} } = {}) {
+  if (provider === 'gemini') return readGeminiQuota({ spawnChild, timeoutMs, ...gemini });
+  if (provider !== 'codex') {
+    return Promise.resolve({
+      provider,
+      source: 'unknown',
+      checkedAt: new Date().toISOString(),
+      status: 'error',
+      reason: 'unsupported_provider',
+      windows: [],
     });
   }
-  return windows;
-}
-
-const sources = {
-  codex: 'native CLI: account/rateLimits/read',
-  claude: 'native CLI: get_usage (experimental)',
-};
-
-// Claude: the native get_usage reading first; when it fails or has no values (an expired /login
-// sign-in), the values the bridge's subscription turns last reported (claude-observed.mjs).
-// The bridge's one-year token age is attached as `bridgeToken` (file time only, never contents).
-// `claudeObserved: { stateDir: null }` turns both off.
-export function readQuota(provider, options = {}) {
-  const native = readNativeQuota(provider, options);
-  return provider === 'claude' ? native.then(result => withTokenAge(withObservedClaude(result, options.claudeObserved), options.claudeObserved)) : native;
-}
-
-function readNativeQuota(provider, { spawnChild = spawn, timeoutMs = 25_000, gemini = {}, claudeApi = {} } = {}) {
-  if(provider==='claude-api')return Promise.resolve(readClaudeApiUsage(claudeApi));
-  if(provider==='gemini')return readGeminiQuota({spawnChild,timeoutMs,...gemini});
   return new Promise(resolve => {
-    const args = provider === 'codex' ? ['app-server', '--listen', 'stdio://'] : [
-      '--print', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose',
-      '--no-session-persistence', '--setting-sources', '', '--settings', '{"disableAllHooks":true}',
-      '--strict-mcp-config', '--mcp-config', '{"mcpServers":{}}', '--tools', '',
-    ];
-    const env = provider === 'codex' ? process.env : {
-      ...process.env, ENABLE_CLAUDEAI_MCP_SERVERS: 'false', CLAUDE_CODE_AUTO_CONNECT_IDE: '0',
-      DISABLE_AUTOUPDATER: '1',
-    };
-    const child = spawnChild(provider, args, { stdio: ['pipe', 'pipe', 'pipe'], env });
+    const child = spawnChild('codex', ['app-server', '--listen', 'stdio://'], {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: process.env,
+    });
     const lines = createInterface({ input: child.stdout });
     let settled = false;
     let phase = 'initialize';
@@ -110,18 +74,20 @@ function readNativeQuota(provider, { spawnChild = spawn, timeoutMs = 25_000, gem
       const killTimer = setTimeout(() => child.kill('SIGKILL'), 1000);
       killTimer.unref();
       child.once('close', () => clearTimeout(killTimer));
-      resolve({ provider, source: sources[provider], checkedAt: new Date().toISOString(), windows: [], ...result });
+      resolve({
+        provider: 'codex',
+        source: 'native CLI: account/rateLimits/read',
+        checkedAt: new Date().toISOString(),
+        windows: [],
+        ...result,
+      });
     }
 
     const send = message => child.stdin.write(`${JSON.stringify(message)}\n`);
     function requestUsage() {
       phase = 'quota';
-      if (provider === 'codex') {
-        send({ method: 'initialized' });
-        send({ id: 2, method: 'account/rateLimits/read' });
-      } else {
-        send({ type: 'control_request', request_id: 'quota-read', request: { subtype: 'get_usage' } });
-      }
+      send({ method: 'initialized' });
+      send({ id: 2, method: 'account/rateLimits/read' });
     }
 
     child.stderr.resume();
@@ -137,46 +103,43 @@ function readNativeQuota(provider, { spawnChild = spawn, timeoutMs = 25_000, gem
         finish({ status: 'error', reason: 'invalid_protocol_message', phase });
         return;
       }
-      if (message.type === 'control_request' || (provider === 'codex' && 'id' in message && 'method' in message)) {
+      if ('id' in message && 'method' in message) {
         finish({ status: 'error', reason: 'interaction_required', phase });
         return;
       }
-      const response = provider === 'codex' ? message : message.type === 'control_response' ? message.response : null;
-      if (!object(response)) return;
-      const id = provider === 'codex' ? response.id : response.request_id;
-      const expected = phase === 'initialize' ? (provider === 'codex' ? 1 : 'quota-init') : (provider === 'codex' ? 2 : 'quota-read');
-      if (id !== expected) return;
-      if (response.error || (provider === 'claude' && response.subtype !== 'success')) {
+      const expected = phase === 'initialize' ? 1 : 2;
+      if (message.id !== expected) return;
+      if (message.error) {
         finish({ status: 'error', reason: 'native_request_rejected', phase });
         return;
       }
       if (phase === 'initialize') { requestUsage(); return; }
-      const raw = provider === 'codex' ? response.result : response.response;
-      if (!object(raw)) { finish({ status: 'error', reason: 'invalid_quota_response', phase }); return; }
-      const windows = provider === 'codex' ? normalizeCodex(raw) : normalizeClaude(raw);
+      if (!object(message.result)) { finish({ status: 'error', reason: 'invalid_quota_response', phase }); return; }
+      const windows = normalizeCodex(message.result);
       finish({ status: windows.some(window => window.usedPercent !== null) ? 'ok' : 'unavailable', windows });
     });
 
-    if (provider === 'codex') {
-      send({ id: 1, method: 'initialize', params: { clientInfo: { name: 'llm_quota_skill', version: '1.0.0' }, capabilities: { experimentalApi: true } } });
-    } else {
-      send({ type: 'control_request', request_id: 'quota-init', request: { subtype: 'initialize', hooks: {} } });
-    }
+    send({
+      id: 1,
+      method: 'initialize',
+      params: { clientInfo: { name: 'llm_quota_skill', version: '1.1.0' }, capabilities: { experimentalApi: true } },
+    });
   });
 }
 
 async function main() {
   const [target = 'all', ...extra] = process.argv.slice(2);
   if (target === '--help' && !extra.length) {
-    console.log('Usage: node quota.mjs [codex|claude|gemini|claude-api|all]\nRead native subscription quotas and local API cost estimates without model inference.');
+    console.log('Usage: node quota.mjs [codex|gemini|all]\nRead live native subscription quotas without model inference (all checks active CLI providers: codex).');
     return;
   }
-  if (!['codex', 'claude', 'gemini', 'claude-api', 'all'].includes(target) || extra.length) {
-    console.log(JSON.stringify({ status: 'error', reason: 'usage: quota.mjs [codex|claude|gemini|claude-api|all]' }));
+  if (!['codex', 'gemini', 'all'].includes(target) || extra.length) {
+    console.log(JSON.stringify({ status: 'error', reason: 'usage: quota.mjs [codex|gemini|all]' }));
     process.exitCode = 2;
     return;
   }
-  const providers = await Promise.all((target === 'all' ? ['codex', 'claude', 'gemini', 'claude-api'] : [target]).map(provider => readQuota(provider)));
+  const activeProviders = target === 'all' ? ['codex'] : [target];
+  const providers = await Promise.all(activeProviders.map(provider => readQuota(provider)));
   console.log(JSON.stringify({ schemaVersion: 1, accountScope: 'calling environment native CLI login', providers }, null, 2));
   if (providers.some(result => result.status === 'error')) process.exitCode = 1;
 }

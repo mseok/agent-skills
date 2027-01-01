@@ -13,7 +13,7 @@ Inspect a completed or revised proposal package before submission or collaborato
 - **Ctrl+F searchable locators.** Every `FAIL` and `WARN` must carry a verbatim search string (`Search: "..."`) alongside file, section, page or cell location.
 - **Findings-only rigor.** `"All passed"` without an explicit verification breakdown is not a review. Pass user-recorded corrections and any scope ledger to reviewer passes. Never infer scientific completeness from page count, a clean render or topic presence.
 - **Honest render status.** Never claim a file is visually verified without inspecting rendered pages in full (not thumbnails). If native rendering (Hancom / PDF export) is unavailable or blocked, state `"not visually verified"` in the first line, name the layer that was checked, and mark Phase 5 as `NOT RUN`.
-- **Batch semantic checks (<= 5 rules per pass).** For multi-section proposals, split semantic audits into focused batches of at most 5 checks so late sections, tables, captions and deadlines are not skimmed.
+- **Focused semantic review (shard optionally on large proposals).** Cover PI decision fidelity, prose/modality, and cross-section reconciliation thoroughly; a single focused pass is fine for standard proposals, while parallel thematic batches are optional for large multi-section packages.
 - **High-signal, deduplicated report.** List each observed defect once under Action Items (do not repeat the same findings again across Phase 2/3/4 recaps), never inflate unsupplied files or out-of-scope sections into `FAIL`/`WARN` (list them once under `NOT RUN / NOT IN SCOPE`), and omit invented process scaffolding or speculative suggestions outside the supplied materials.
 - **Naming guard.** Never call a draft with open review markers submission-ready (`제출본`/`최종본`).
 
@@ -37,7 +37,7 @@ Before editing this skill itself, read `references/user-decisions.md`.
 
 ### Phase 2: Deterministic static, package and anchor audit
 
-Run the stdlib proposal checker (handles `.docx`, `.hwpx`, `.txt`, `.md`, reusing numeric/phrase anchor logic from `proposal-writing/scripts/check_anchors.py`):
+Run the stdlib proposal checker (handles `.docx`, `.hwpx`, `.txt`, `.md`, importing numeric/phrase anchor diffing from `proposal-writing/scripts/check_anchors.py`):
 
 ```bash
 python3 -I <skill folder>/scripts/check_proposal.py CANDIDATE \
@@ -53,7 +53,7 @@ Save output to `<scratch>/phase2_static.json`.
 
 ### Phase 3: PI decision & prose fidelity audit (`proposal-substance`)
 
-Run in focused batches (<= 5 checks per pass):
+Audit the three semantic areas below (in one focused pass for standard proposals, or split into parallel passes for large multi-section packages):
 1. **Consequential PI decision table (`../proposal-writing/references/pi-review.md`)**: compare source vs. candidate in both directions across text, methods, figures, captions, role tables and schedules. Ask whether two teams reading each text would do different work, pick different candidates, accept different evidence or disclose at different times. Classify each row (`Preserved`, `Authorized change`, `Missing`, `Weakened`, `Strengthened`, `Contradicted`, `Unsupported`).
 2. **Claim-by-claim prose & modality audit (`../proposal-writing/references/patterns.md`)**: check actor, action, recipient, timing, unit, comparator, negation, qualifier drift, prospective vs. evidenced tense, Korean particle roles (`을/를` vs. `(으)로`) and incidental software jargon.
 3. **Cross-section reconciliation**: reconcile figure labels, units, denominators, references, partner roles, dates and the abstract against the main body.
@@ -68,7 +68,7 @@ When a Korean government/institutional template or budget applies, execute `refe
 
 ### Phase 5: Page-by-page native visual render QA
 
-- **HWP / HWPX:** inspect rendered pages exported from a copy via native Hancom or HWP Local Editor (follow `hwp-agent-edit`; **never automate Hancom while the user's documents are open**, and never launch a helper that raises a permission prompt). If native export is blocked, state `"not visually verified"` in line 1, deliver a viewable fallback render (HWP Local Editor tab or Quick Look page 1 + text extract) and ask once whether the user will close Hancom or export manually.
+- **HWP / HWPX:** inspect rendered pages exported from a copy via HWP Local Editor (`hwp-agent-edit`, using T3 Code `preview_*` + `review.mjs`) or native Hancom (**never script native Hancom while the user's documents are open**, and never launch a helper that raises a permission prompt). If visual rendering is unavailable or blocked, state `"not visually verified"` in line 1, deliver a viewable fallback render (HWP Local Editor tab or Quick Look page 1 + text extract) and ask once whether the user will close Hancom or export manually.
 - **DOCX / PDF:** render every page to PNG (`pdftoppm -png -r 150 FILE.pdf <scratch>/page`) and inspect every page in full via `read_file`.
 - Check every page against the figure inventory, legibility, caption placement, clipped table edges, overlapping glyphs, bullet splits, margins, citations and missing glyphs; read every changed paragraph back in full from the rendered output, not thumbnails.
 

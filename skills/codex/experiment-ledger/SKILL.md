@@ -10,14 +10,13 @@ per task before using this workflow; reuse it if already loaded. All vault and
 recording rules live there; this skill holds the procedure.
 
 Keep hypotheses and consequential choices in the question report using
-`research-workflow` via `obsidian_main` (`migrated-settings_obsidian_main` in
-Antigravity). Planned/running job state stays in the execution system; an
+`research-workflow` via `obsidian_main`. Planned/running job state stays in the execution system; an
 important decision about such a job may still be a question milestone.
 
 Before a durable experiment, state its purpose, comparison and the decision it
 will change. Run from committed source in the current checkout: commit the files
-you changed for the run, by path, before launch (AGENTS.md, Environment and tools;
-a local commit needs no request, a push always does). Record `HEAD`
+you changed for the run, by path, before launch (a local commit needs no request;
+pushing to a remote always requires an explicit user request). Record `HEAD`
 only with a clean tracked index/tree and no execution-affecting untracked file.
 Preserve unrelated changes; never reset, stash, push or make a worktree just
 to satisfy bookkeeping, and never commit changes that are not yours: a tree still
@@ -53,9 +52,7 @@ legacy notes).
 Finally call `research_capture` with the result note's `evidence_paths` and
 `report_patch` to add the run to the question report's policy §7 evidence-index
 table. Subsequent interpretation changes are dated milestones in that report;
-use gateway revision/history tools (policy §2) for authorized corrections and
-retain failed deliveries in the external outbox (`obsidian-research`, policy §7)
-without direct vault file or Git fallbacks.
+use gateway revision/history tools (policy §2) for authorized corrections; on hosts with the `obsidian-research` outbox installed, retain failed deliveries there (policy §7) and never fall back to direct vault file or Git edits.
 
 ## User decisions
 

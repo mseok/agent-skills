@@ -65,8 +65,7 @@ unattended recovery are distinct outcomes.
 `--status` reads stored state; `--check-only` checks without authenticating.
 `--retry` deliberately retries a latched incident. Do not reset a latch or rerun
 authentication until its cause is addressed. Use `install.cjs --disable` to stop
-the Community schedule when requested. Do not modify the private `ivanti-daily-login`
-skill, another monitor's cache, Ivanti services, or system profile attributes.
+the Community schedule when requested. Do not modify any existing personal VPN skill or monitor, another monitor's cache, Ivanti services, or system profile attributes.
 
 Never print raw mail, OTPs, authentication URLs, browser state, or credentials.
 Do not replace this dedicated headless runtime with the user's foreground browser

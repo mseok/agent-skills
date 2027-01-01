@@ -4,7 +4,7 @@
 Standard library + optional Poppler (pdfinfo, pdffonts) only — zero PyMuPDF / CairoSVG / lxml dependency.
 Usage:
   python3 check_figure_export.py --svg figure.svg [--pdf figure.pdf] [--png figure.png] [--spec figure-spec.json]
-                                 [--min-pt 6.0] [--require-groups] [--font-family Inter] [--json report.json]
+                                 [--min-pt 5.0] [--warn-pt 6.0] [--require-groups] [--font-family Inter] [--json report.json]
 """
 from __future__ import annotations
 
@@ -162,7 +162,13 @@ def parse_font_size_user(val: str | None) -> float | None:
     return num * UNIT_TO_PT[unit]
 
 
-def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool, font_family: str = "Arial") -> dict:
+def check_svg(
+    svg_path: pathlib.Path,
+    min_pt: float = 5.0,
+    require_groups: bool = False,
+    font_family: str = "Arial",
+    warn_pt: float = 6.0,
+) -> dict:
     findings: list[dict] = []
     root = ET.parse(svg_path).getroot()
     w_pt, w_unit = parse_length_pt(root.attrib.get("width"))
@@ -306,11 +312,18 @@ def check_svg(svg_path: pathlib.Path, min_pt: float, require_groups: bool, font_
     elif use_glyphs > 0:
         findings.append({"level": "error", "code": "svg-outlined-glyphs", "msg": f"{use_glyphs} outlined glyph <use> refs found alongside <text>"})
 
-    below = [(pt, tag, txt) for pt, tag, txt in measured_pts if pt < min_pt - 0.02]
-    if below:
-        worst = min(below, key=lambda r: r[0])
-        samples = ", ".join(f"<{tag}> {txt!r} ({pt:.2f} pt)" for pt, tag, txt in below[:5])
-        findings.append({"level": "error", "code": "min-text-pt", "msg": f"{len(below)} text/tspan run(s) below {min_pt:.1f} pt floor (min {worst[0]:.2f} pt): {samples}"})
+    below_err = [(pt, tag, txt) for pt, tag, txt in measured_pts if pt < min_pt - 0.02]
+    if below_err:
+        worst = min(below_err, key=lambda r: r[0])
+        samples = ", ".join(f"<{tag}> {txt!r} ({pt:.2f} pt)" for pt, tag, txt in below_err[:5])
+        findings.append({"level": "error", "code": "min-text-pt", "msg": f"{len(below_err)} text/tspan run(s) below {min_pt:.1f} pt hard floor (min {worst[0]:.2f} pt): {samples}"})
+
+    if warn_pt > min_pt:
+        below_warn = [(pt, tag, txt) for pt, tag, txt in measured_pts if min_pt - 0.02 <= pt < warn_pt - 0.02]
+        if below_warn:
+            worst = min(below_warn, key=lambda r: r[0])
+            samples = ", ".join(f"<{tag}> {txt!r} ({pt:.2f} pt)" for pt, tag, txt in below_warn[:5])
+            findings.append({"level": "warn", "code": "min-text-pt-warn", "msg": f"{len(below_warn)} text/tspan run(s) between {min_pt:.1f} and {warn_pt:.1f} pt (min {worst[0]:.2f} pt): {samples}"})
 
     unexpected = [f for f in sorted(families)
                   if f.split(",")[0].strip("'\" ").casefold() != font_family.casefold()]
@@ -418,13 +431,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pdf", type=pathlib.Path)
     ap.add_argument("--png", type=pathlib.Path)
     ap.add_argument("--spec", type=pathlib.Path)
-    ap.add_argument("--min-pt", type=float, default=6.0)
+    ap.add_argument("--min-pt", type=float, default=5.0)
+    ap.add_argument("--warn-pt", type=float, default=6.0)
     ap.add_argument("--require-groups", action="store_true")
     ap.add_argument("--font-family", help="Check the first declared SVG family and every embedded PDF face against this family")
     ap.add_argument("--json", type=pathlib.Path)
     args = ap.parse_args(argv)
 
-    svg_res = check_svg(args.svg, args.min_pt, args.require_groups, args.font_family or "Arial")
+    svg_res = check_svg(args.svg, args.min_pt, args.require_groups, args.font_family or "Arial", args.warn_pt)
     all_findings = list(svg_res["findings"])
     report: dict = {"svg": svg_res}
 

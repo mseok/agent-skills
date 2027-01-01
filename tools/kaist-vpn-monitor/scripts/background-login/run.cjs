@@ -261,7 +261,18 @@ async function hostedRecoveryConfirmed(state) {
   // confirm the inactive state from Ivanti's event log and SystemConfiguration.
   const inactive = nativeInactive(state) || (!state.trayObserved && await ivantiLogInactive(state));
   if (!inactive) return false;
+  // Since 2026-12-28 the SSH target can be a Tailscale address that answers without
+  // the KAIST VPN; its reachability then says nothing about the Ivanti tunnel.
+  if (await sshTargetBypassesIvanti()) return true;
   return !(await sshCheck(true).then(()=>true,()=>false));
+}
+async function sshTargetBypassesIvanti() {
+  try {
+    const ssh = await run('/usr/bin/ssh',['-G','--',loadSettings().sshTarget],{timeout:2000});
+    const host = (/^hostname (\S+)$/m.exec(ssh.stdout)?.[1] || '').toLowerCase();
+    const v4 = /^100\.(\d+)\.\d+\.\d+$/.exec(host);
+    return Boolean(v4 && Number(v4[1]) >= 64 && Number(v4[1]) <= 127) || /^fd7a:115c:a1e0:/.test(host) || /\.ts\.net$/.test(host);
+  } catch {return false;}
 }
 async function verifySsh() {
   stage = 'ssh';

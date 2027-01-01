@@ -50,11 +50,16 @@ class SceneChecks(unittest.TestCase):
 
 
 class Drawing(unittest.TestCase):
-    def test_draw_passes_the_svg_check_and_a_bitmap_fails(self):
+    def test_draw_passes_svg_check_allows_cutout_image_and_rejects_foreign_object(self):
         s = pair(); s.add('c', 'c', ball((40, 0, 0), seed=2), '#7aa89a'); s.add('d', 'd', ball((-45, 0, 0), seed=3), '#b9a7c9')
         body, px = s.draw(size=(800, 500)); x, y = px([(0, 0, 0)])[0]; self.assertTrue(0 < x < 800 and 0 < y < 500)
         with tempfile.TemporaryDirectory() as d:
-            for name, extra, code in (('good', '', 0), ('bad', '<image href="data:image/png;base64,AA=="/>', 1)):
+            cases = (
+                ('good', '', 0),
+                ('cutout', '<image href="data:image/png;base64,AA=="/>', 0),
+                ('bad', '<foreignObject width="10" height="10"/>', 1),
+            )
+            for name, extra, code in cases:
                 f = pathlib.Path(d, name + '.svg'); f.write_text(svg(body + extra, 800, 500, bg='none'))
                 r = subprocess.run([sys.executable, str(HERE / 'check_svg.py'), str(f)], capture_output=True, text=True); self.assertEqual(r.returncode, code, r.stdout + r.stderr)
 

@@ -17,6 +17,9 @@ s = d.slide('It is put back', 'Before the design', view=('world', 960, 540, 1920
 {extra}
 d.save()
 '''
+# the first arrow stands 30 px from both squares, the second leaves from empty space
+ARROWS = """s.add('<rect x="200" y="640" width="60" height="60" fill="#0F7D8C"/><rect x="560" y="640" width="60" height="60" fill="#0F7D8C"/>', arrow(290, 670, 530, 670))
+s.add('<rect x="1200" y="900" width="60" height="60" fill="#0F7D8C"/>', arrow(960, 930, 1170, 930))"""
 BALLS = 'for i in range(4): s.add(ln(300, 800 + 50 * i, 700 + 60 * i, 800 + 50 * i, OBJ, 4), dot(700 + 60 * i, 800 + 50 * i, OBJ, 12))'
 
 
@@ -38,7 +41,7 @@ def pixels(png, *points):
 class StageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = Path(tempfile.mkdtemp()).resolve(); cls.good, cls.bad, cls.calm = cls.tmp / 'good', cls.tmp / 'bad', cls.tmp / 'calm'; make(cls.good); make(cls.bad, BALLS); make(cls.calm, motion=False)
+        cls.tmp = Path(tempfile.mkdtemp()).resolve(); cls.good, cls.bad, cls.calm = cls.tmp / 'good', cls.tmp / 'bad', cls.tmp / 'calm'; make(cls.good); make(cls.bad, BALLS + '\n' + ARROWS); make(cls.calm, motion=False)
 
         def check(root):
             subprocess.run([root / 'kit/stage_shot.sh', root, 'talk', '1', '2', '3', *(['1.2', '1.5'] if root == cls.good else [])], check=True, capture_output=True)
@@ -62,6 +65,9 @@ class StageTests(unittest.TestCase):
 
     def test_ball_and_stick_plot_is_an_error(self):
         self.assertIn('ball-and-stick', self.r_bad.stdout); self.assertNotEqual(self.r_bad.returncode, 0)
+
+    def test_an_arrow_from_empty_space_is_reported_and_an_even_one_is_not(self):
+        self.assertIn('arrow from (960,930)', self.r_bad.stdout); self.assertNotIn('arrow from (290,670)', self.r_bad.stdout)
 
     def test_elements_follow_their_slides(self):
         for k, thing in ((1, 'f2693b'), (2, 'ffffff')):
