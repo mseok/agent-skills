@@ -14,7 +14,7 @@ When the concept itself is not settled, start with [concept-development.md](conc
 
 ## Architecture
 
-Recipe: main path in one direction (bottom-to-top for a layer stack, left-to-right for stages); one tint per module type; a container with "×N" around the repeated unit; the repeated block zoomed in a second panel, joined by zoom lines or separated by a dashed rule; tensor shapes or symbols on the arrows; a real input and output at the two ends.
+Recipe: main path in one direction (bottom-to-top for a layer stack, left-to-right for stages); a container with "×N" around the repeated unit; the repeated block zoomed in a second panel, joined by zoom lines or separated by a dashed rule; tensor shapes or symbols on the arrows; a real input and output at the two ends. Choose the colour strategy to match the claim: use one tint per stream/module type when tracing distinct streams is the story, or keep the backbone and panels neutral (`data-style="quiet"` or neutral panels) and reserve a single accent hue strictly for 1–2 focal innovations when spotlighting specific mechanisms is the claim. Place optional, auxiliary, or training-only modules at the bottom or periphery below the main path.
 
 - Transformer, arXiv 1706.03762 (NIPS 2017), Fig. 1: one pastel fill per module type, gray container with "N×", residual loops with rounded corners.
 - ViT, 2010.11929 (ICLR 2021), Fig. 1: overview left, zoomed encoder block right of a dashed rule, real image patches as the input.
@@ -42,7 +42,7 @@ Recipe: left to right, three to six stages; each stage's output drawn as a concr
 
 ## Paradigm comparison
 
-Recipe: two to four panels on one skeleton, drawn at the same size and position so that only the difference catches the eye; colour only on what differs; the proposal last, optionally after a dashed rule, its name in bold; a two-entry key when colour means trained versus frozen or kept versus pruned. Rows can add a second axis (training, sampling). With one earlier method, stack two rows instead (`contrast.html`): the earlier method above as `.context`, the proposal below as `.strong`, columns and lanes shared, and the one step that differs drawn as a picture of what it does.
+Recipe: two to four panels on one skeleton, drawn at the same size and position so that only the difference catches the eye; colour only on what differs; the proposal last, optionally after a dashed rule, its name in bold; a two-entry key when colour means trained versus frozen or kept versus pruned. When the key contrast is *which space or domain* an operation happens in (e.g., input/pixel space vs latent/representation space), run shared horizontal bands or a clear dashed boundary across all panels so vertical position encodes the space immediately. Keep baseline labels and wires crisp at print size (prefer neutral gray ink + a `.strong` frame on the proposal over fading small math/arrows with `.context`). Rows can add a second axis (training, sampling). With one earlier method, stack two rows instead (`contrast.html`): the earlier method above as `.context` (checking print-size legibility), the proposal below as `.strong`, columns and lanes shared, and the one step that differs drawn as a picture of what it does.
 
 - MoCo, 1911.05722, Fig. 2: three mechanisms on one skeleton, only the differing component changes colour; borderless tints, gray arrows, about 45 words.
 - I-JEPA, 2301.08243, Fig. 2: three architectures on one skeleton in slate, a red outline on the energy and the latent.
@@ -55,7 +55,7 @@ Recipe: two to four panels on one skeleton, drawn at the same size and position 
 
 ## Concept
 
-Recipe: one picture of the idea on one concrete example, two colours at most, each colour one named thing that the caption can print in the same colour; computed stand-ins (a noise series, a density) instead of hand-drawn blobs; almost no boxes.
+Recipe: one unboxed picture of the idea on one concrete example, on a clean white ground with one or two colours at most (each colour one named thing that the caption can print in the same colour); computed stand-ins or clean illustrations instead of hand-drawn blobs; almost no boxes—avoid architecture-diagram chrome (heavy trapezoid encoder boxes, thick container walls) when a clean transition arrow or quiet label works. Lay out multiple compared alternatives (e.g., competing futures or candidates) side by side unoccluded rather than stacked. Make abstract representations unmistakably schematic/geometric (vectors, planes, simple marks) rather than miniature cartoon pictures of the input scene, and make the predicted change visibly unmistakable at a glance. Prefer standalone SVG or minimal HTML/SVG at the exact printed width (with live ≥6 pt typography and vector PDF export) over forcing kit module boxes.
 
 - Consistency Models, 2303.01469 (ICML 2023), Fig. 1: a strip of real images from data to noise; olive = the ODE, red = the learned map, drawn as arcs back to the origin; the caption prints both terms in those colours.
 - Score SDE, 2011.13456 (ICLR 2021), Fig. 2: a computed density with sample paths, equations on the arrows, marginals at both ends.
