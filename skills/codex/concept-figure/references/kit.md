@@ -26,7 +26,7 @@ Panels: `.panels` > `.panel` > `.body` + `.cap` (`<div class="cap"><span class="
 
 | Markup | Draws |
 |---|---|
-| `<div class="node" id="enc" data-c="blue">Encoder</div>` | module box; modifiers `.solid`, `.plain` (white fill), `.ghost` (dashed, empty), `.pill`, `.sm`, `.lg`, `.faded`, `.stack` (two copies behind; `.stack.two` exactly one, for a pair or a model called twice), `.wrap` (allow line breaks) |
+| `<div class="node" id="enc" data-c="blue">Encoder</div>` | module box; modifiers `.solid`, `.plain` (white fill), `.ghost` (dashed, empty), `.pill`, `.sm`, `.lg`, `.faded`, `.stack` (two copies behind for batches or repeated identical copies—never for distinct alternatives the reader must compare; `.stack.two` exactly one, for a pair or a model called twice), `.wrap` (allow line breaks) |
 | `.node.trap-r`, `.trap-l`, `.trap-u`, `.trap-d` | trapezoid narrowing right, left, up or down; give it a width and height; `data-slant="0.2"` |
 | `.node.cyl` | cylinder; give it a height and `padding-top` about 6 pt |
 | `<span class="sub">` inside a node | second line in the small size |
@@ -37,7 +37,7 @@ Panels: `.panels` > `.panel` > `.body` + `.cap` (`<div class="cap"><span class="
 | `<i class="chip" data-c="orange">1</i>` | numbered disc for steps and keys |
 | `<span class="op">+</span>`, `<span class="var">$x$</span>` | operator circle, variable circle (`data-c` fills it) |
 | `<div class="group" data-c="…">` | container, dashed by default; `.frame` solid edge, `.tint` pale fill with a faint edge (`.tint.frame` pale fill with the soft outline), `.strong` accent edge for the one part the figure is about (also on `.node`), `.bare` invisible. Name: `<span class="gl">Name</span>` (top-left inside); `.tr`, `.bl`, `.br`, `.tc` move it, `.on` sits it on the top edge, `.b` bolds it |
-| `.context` on a group, panel or row | readable context at 62 % opacity: the earlier method or the surrounding system beside the `.strong` contribution (`.faded`, 38 %, is for ghost copies) |
+| `.context` on a group, panel or row | readable context at 62 % opacity: the earlier method or the surrounding system beside the `.strong` contribution (avoid on whole panels with small math/thin wires that wash out at print size—use neutral gray ink instead; `.faded`, 38 %, is for ghost copies) |
 | `<div class="node plain plane" id="pl" style="width: 112pt; height: 35pt">` holding `<i class="pt" id="p0" style="left: 17pt; top: 16pt">` and `<span class="at" style="left: 17pt; top: 20pt">` | free placement for a small geometric picture (points on a line, vectors, a region). `.pt` is a dot centred on its left/top (`data-c`; `.strong` for the one that matters). `.at` is text placed by its top-left corner; add `transform: translateX(-50%)` to centre it on a point. Wires between `.pt` ids with `route="line"` draw the strokes. `.plane` alone is an unframed canvas. The plane counts as one object for alignment; wires inside it need no key and their labels may lie on it |
 | `<span class="label">`, `.dim`, `.title`, `.mono`, `.b` | free text: normal, small gray, bold 8 pt, monospace; `.b` bolds anything; `<span class="tc" data-c="red">` prints a term in a role colour |
 | `<div class="card">` with `<span class="tab">Title</span>` | monospace transcript or code card (whitespace kept); `<span class="kw" data-c>` bold keyword, `<span class="hl" data-c>` highlight |

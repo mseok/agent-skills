@@ -25,10 +25,10 @@ Inspect every figure version, even when `render.py` reports zero errors and warn
 | arrows | an arrow that starts beside its source or stops short of its target; a bend with only the head after it; a leg shorter than the head; an arrow through an unrelated box or label; two arrows that merge or cross without meaning to; a direction the method does not have |
 | levels | boxes at one level with different text size, height, corner or outline; arrows of one kind with different weight or head; one caption style in one place and another elsewhere |
 | alignment | centres that should share an axis and miss it by a little; captions on different baselines; unequal gaps in one row; a symbol off-centre in its circle; a glyph glued to the text beside it |
-| colour | a colour whose meaning the figure does not state; the baseline louder than the contribution; a faded part that reads as empty; in the grayscale copy, two roles that carry the message and differ only by hue, with no second cue (badge, outline style, label) |
+| colour | a colour whose meaning the figure does not state; the baseline louder than the contribution; a focal highlight box buried inside a panel tinted in the same hue; a faded part (`.context`) whose small labels or wires wash out at print size; in the grayscale copy, two roles that carry the message and differ only by hue, with no second cue (badge, outline style, label) |
 | white space | an empty band or corner; an object small in a large frame; an arrow longer than its label needs |
-| content | an input that is missing; an arrow that implies the wrong dependency or order; a label on the wrong object; a component the example never uses |
-| whole figure | at print size: is the reading order obvious, is the smallest text readable, does the eye land on the contribution; with the text covered, can the kinds of object, the flow and the contribution still be told apart |
+| content | an input that is missing; an arrow that implies the wrong dependency or order; a label on the wrong object; a component the example never uses; a masked/cropped part that does not visibly match its source image; compared alternatives stacked so back copies are occluded |
+| whole figure | at print size: is the reading order obvious, is the smallest text readable, does the eye land on the contribution rather than an auxiliary/training-only branch; with the text covered, can the kinds of object, the flow and the contribution still be told apart |
 
 When a look finds a class of defect that a check could have caught, add the check to `figure.js` in the same change and name it in [kit.md](kit.md). The gate stays: a check covers one class, the look covers the rest.
 
